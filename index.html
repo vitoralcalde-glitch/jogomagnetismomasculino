@@ -1133,8 +1133,63 @@ function musHat(t,vol){
     gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.04);s.connect(f);f.connect(gn);gn.connect(MUS.gain);s.start(t);s.stop(t+.05);
   }catch(e){}
 }
+/* tema da cidade: groove noir com swing (baixo, bateria, piano elétrico e tema) */
+var GV={bpm:96,
+ ch:[[38,[53,57,60,64]],[43,[53,57,58,62]],[34,[53,57,58,62]],[33,[49,55,60,64]],
+     [43,[53,57,58,62]],[36,[52,58,62,64]],[41,[52,57,60,64]],[33,[49,55,61,64]]],
+ form:[0,1,2,3, 0,1,2,3, 4,5,6,7, 0,1,2,3],
+ melA:[{0:69,2:74,3:77,6:76,8:74,11:69},{0:70,2:74,3:79,6:77,8:74,12:72},{0:74,3:77,6:81,8:79,10:77,12:74},{0:76,2:73,4:69,8:72,10:73,14:69}],
+ melB:[{0:74,4:70,6:74,8:77,12:81},{0:79,3:76,6:74,8:70,12:72},{0:69,2:72,4:76,8:77,11:76,14:72},{0:73,4:76,8:79,10:77,12:76,14:73}],
+ melC:[{0:81,3:77,6:74,8:77,11:81},{0:82,3:79,6:77,8:74,12:79},{0:86,2:84,4:81,8:77,10:79,12:81},{0:85,3:81,6:79,8:76,10:73,12:69}]
+};
+function gvVoice(n,t,d,type,vol,cut,echo,vib){
+  try{var o=AC.createOscillator(),gn=AC.createGain(),f=AC.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(mfreq(n),t);
+    if(vib){var l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(mfreq(n)*.008,t+Math.min(.25,d));l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+.05);}
+    f.type="lowpass";f.frequency.setValueAtTime(cut*1.8,t);f.frequency.exponentialRampToValueAtTime(cut,t+Math.min(.18,d));f.Q.value=1.2;
+    gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(vol,t+.012);gn.gain.exponentialRampToValueAtTime(vol*.55,t+d*.5);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(f);f.connect(gn);gn.connect(MUS.gain);if(echo&&MUS.fx)gn.connect(MUS.fx);o.start(t);o.stop(t+d+.03);MUS.count++;}catch(e){}
+}
+function gvKick(t,vol){
+  try{var o=AC.createOscillator(),gn=AC.createGain();o.type="sine";o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(44,t+.11);
+    gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(gn);gn.connect(MUS.gain);o.start(t);o.stop(t+.22);}catch(e){}
+}
+function gvNoise(t,vol,d,type,fq){
+  try{
+    if(!MUS.nz){var b=AC.createBuffer(1,Math.floor(AC.sampleRate*.3),AC.sampleRate),dd=b.getChannelData(0);for(var i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;MUS.nz=b;}
+    var sr=AC.createBufferSource(),gn=AC.createGain(),f=AC.createBiquadFilter();sr.buffer=MUS.nz;f.type=type;f.frequency.value=fq;f.Q.value=.8;
+    gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);sr.connect(f);f.connect(gn);gn.connect(MUS.gain);sr.start(t);sr.stop(t+d+.02);
+  }catch(e){}
+}
+function gvTick(){
+  var st=60/GV.bpm/4;
+  if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.05;
+  while(MUS.next<AC.currentTime+.3){
+    var i=MUS.step,k=i%16,bar=Math.floor(i/16),sec=bar%32,fb=sec%16,t=MUS.next+(k%2?st*.2:0);
+    var c=GV.ch[GV.form[fb]],nx=GV.ch[GV.form[(fb+1)%16]],r=c[0],intro=sec<2,thin=sec>=16&&sec<20;
+    /* bateria */
+    if(!intro){
+      if(k===0||k===10||(k===7&&bar%2))gvKick(t,k===0?.3:.2);
+      if(k===4||k===12){gvNoise(t,.075,.13,"bandpass",1900);gvVoice(74,t,.05,"triangle",.03,900,false);}
+      if(k===15&&bar%4===3)gvNoise(t,.04,.08,"bandpass",2400);
+    }
+    if(k%2===0)gvNoise(t,k%4===2?.03:.016,k%4===2?.07:.03,"highpass",7000);else if(!intro&&k%4===3)gvNoise(t,.01,.025,"highpass",8000);
+    /* baixo */
+    var bn=0,bd=st*1.7;
+    if(k===0){bn=r;bd=st*2.6;}else if(k===3)bn=r;else if(k===6)bn=r+7;else if(k===8){bn=r+12;bd=st*1.2;}else if(k===10)bn=r+10;else if(k===12)bn=r+7;else if(k===14)bn=nx[0]+(nx[0]>r?-1:1);
+    if(bn&&!(thin&&k>8)){gvVoice(bn,t,bd,"triangle",.17,420,false);gvVoice(bn,t,bd*.8,"sawtooth",.03,300,false);}
+    /* piano elétrico */
+    if(k===0||k===7||(k===13&&bar%2)){var v=c[1],cd=k===0?st*5.5:st*1.6;for(var q=0;q<v.length;q++){gvVoice(v[q],t+q*.008,cd,"triangle",.026,1500,true);gvVoice(v[q]+12,t+q*.008,cd*.5,"sine",.008,3000,true);}}
+    /* tema */
+    var bank=null;
+    if(sec>=4&&sec<8)bank=GV.melA;else if(sec>=8&&sec<12)bank=GV.melB;else if(sec>=12&&sec<16)bank=GV.melA;
+    else if(sec>=20&&sec<24)bank=GV.melC;else if(sec>=24&&sec<28)bank=GV.melB;else if(sec>=28)bank=GV.melC;
+    if(bank){var mn=bank[fb%4][k];if(mn){gvVoice(mn,t,st*2.6,"sawtooth",.034,1500,true,true);gvVoice(mn,t,st*2.6,"square",.012,1100,true,true);}}
+    MUS.next+=st;MUS.step++;
+  }
+}
 function musTick(){
   if(!AC||!MUS.on)return;
+  if(MUS.theme==="city"){gvTick();return;}
   var th=TH[MUS.theme],spb=60/th.bpm/2;
   if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.05;
   while(MUS.next<AC.currentTime+.3){
@@ -1152,8 +1207,8 @@ function musSync(){
   if(!AC||state.mute||state.music===false||!state.pacto||document.hidden){musStop();return;}
   var theme=quizOn?"quiz":"city";
   if(!MUS.gain){
-    MUS.gain=AC.createGain();MUS.gain.gain.value=.55;MUS.gain.connect(AC.destination);
-    try{var dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.41;fb.gain.value=.38;wet.gain.value=.3;MUS.gain.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination);}catch(e){}
+    MUS.gain=AC.createGain();MUS.gain.gain.value=.8;MUS.gain.connect(AC.destination);
+    try{var dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.41;fb.gain.value=.38;wet.gain.value=.3;MUS.fx=AC.createGain();MUS.fx.gain.value=.55;dl.delayTime.value=.469;fb.gain.value=.3;wet.gain.value=.32;MUS.fx.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination);}catch(e){MUS.fx=null;}
   }
   if(MUS.on&&MUS.theme===theme)return;
   MUS.theme=theme;MUS.step=0;MUS.next=AC.currentTime+.1;MUS.on=true;
