@@ -534,14 +534,15 @@ function getSample(){
 }
 function hostedSample(input,opts){
   return fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:String(input).slice(0,12000),code:state.code||""})}).then(function(r){
-    if(r.status===401)throw {code:"auth"};if(r.status===429)throw {code:"rate_limited"};if(!r.ok)throw {code:"server"};return r.json();
+    if(r.status===401)throw {code:"auth"};if(r.status===429)throw {code:"rate_limited"};if(!r.ok)return r.json().then(function(j){throw {code:"server",diag:[j.error,j.status,j.detail].filter(Boolean).join(" · ")||("http "+r.status)};},function(){throw {code:"server",diag:"http "+r.status};});return r.json();
   }).then(function(j){var t=String(j.text||"");if(opts&&opts.onText)opts.onText({text:t});return {text:t};});
 }
 function aiError(e){
+  if(e&&e.code==="server")return "Seu guia não respondeu desta vez. Seu texto continua salvo, é só enviar de novo. [diagnóstico: "+e.diag+"]";
   if(e&&e.code==="auth")return "Seu código de acesso não foi aceito. Apague tudo na Ficha e entre de novo com o código certo.";
   if(e&&e.code==="rate_limited")return "Seu guia está com muitas conversas agora. Espere um minuto e envie de novo.";
   if(e&&e.code==="not_granted")return "Seu guia precisa da sua permissão para responder. Envie de novo e aceite o pedido.";
-  return "Seu guia não respondeu desta vez. Seu texto continua salvo, é só enviar de novo.";
+  return "Seu guia não respondeu desta vez. Seu texto continua salvo, é só enviar de novo."+(HOSTED?" [diagnóstico: "+String((e&&(e.code||e.name||e.message))||"desconhecido").slice(0,60)+"]":"");
 }
 var METODO="Método 3P de Vitor Alcalde. Presença: corpo, postura, olhar, voz, ocupação do espaço. Postura: autocontrole, limites, dizer não, firmeza sem agressividade. Posicionamento: iniciar interações, dar sua visão sem pedir licença, sustentar posição, leitura social. Princípios: você não muda quando entende, muda quando repete; sequência é o mecanismo; não falhar, e em dia difícil usar a versão mínima; presença não é agressividade nem fingimento.";
 var VOZ="Fale em português do Brasil, tratando por você. Direto e pé no chão, frases simples, sem tom motivacional genérico, sem emoji, sem travessão. Nunca ofereça nem cite produtos, links ou preços. O jogo é uma cidade noir com sete territórios; em cada um há uma Sombra, que é um padrão antigo do aluno. A missão é sempre feita no mundo real.";
