@@ -1193,9 +1193,41 @@ function gvTick(){
     MUS.next+=st;MUS.step++;
   }
 }
+/* tema dos Vacilos: batalha (tambores de guerra, cordas em galope, metais) */
+var BV={bpm:138,
+ ch:[[38,[62,65,69]],[38,[62,65,69]],[34,[58,62,65]],[36,[60,64,67]],[38,[62,65,69]],[41,[60,65,69]],[34,[58,62,65]],[33,[61,64,69]]],
+ mel:[{0:69,6:74,12:77},{0:76,8:74},{0:74,6:77,12:82},{0:79,8:76,12:79},{0:81,6:77,12:74},{0:84,8:81},{0:82,4:81,8:79,12:77},{0:76,8:73,12:81}]
+};
+function bvTom(t,f,vol){
+  try{var o=AC.createOscillator(),gn=AC.createGain();o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+.16);
+    gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.26);o.connect(gn);gn.connect(MUS.gain);o.start(t);o.stop(t+.28);}catch(e){}
+}
+function bvTick(){
+  var st=60/BV.bpm/4;
+  if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.05;
+  while(MUS.next<AC.currentTime+.3){
+    var i=MUS.step,k=i%16,bar=Math.floor(i/16)%8,t=MUS.next,c=BV.ch[bar],r=c[0];
+    /* tambores */
+    if(k===0||k===3||k===6||k===8||k===11||k===14){bvTom(t,k===0||k===8?70:92,k===0?.42:.3);if(k===0||k===8)gvNoise(t,.03,.05,"lowpass",300);}
+    if(k===4||k===12){gvNoise(t,.11,.16,"bandpass",1300);bvTom(t,170,.14);}
+    if(bar%4===3&&k>=12){bvTom(t,210-(k-12)*35,.26);gvNoise(t,.05,.06,"bandpass",1800);}
+    if(bar%4===0&&k===0)gvNoise(t,.07,.9,"highpass",4500);
+    gvNoise(t,k%4===0?.022:.01,.025,"highpass",8000);
+    /* cordas em galope */
+    if(k%4!==1){var on=k%4===0;gvVoice(r+12,t,st*.85,"sawtooth",on?.075:.05,on?1100:800,false);gvVoice(r+19,t,st*.85,"sawtooth",on?.04:.026,900,false);}
+    /* baixo */
+    if(k===0||k===6||k===8||k===14){gvVoice(r,t,st*2.2,"triangle",.2,380,false);gvVoice(r,t,st*1.8,"sawtooth",.045,260,false);}
+    /* metais: acorde na cabeça do compasso e tema */
+    if(k===0){var v=c[1];for(var q=0;q<v.length;q++){gvVoice(v[q],t,st*3.2,"sawtooth",.034,1700,true);gvVoice(v[q]-12,t,st*3.2,"square",.014,900,false);}}
+    var mn=BV.mel[bar][k];
+    if(mn){var nxk=16;for(var z=k+1;z<16;z++)if(BV.mel[bar][z]){nxk=z;break;}var md=st*(nxk-k)*.95;gvVoice(mn,t,md,"sawtooth",.05,2000,true,true);gvVoice(mn-12,t,md,"square",.02,1300,false,true);}
+    MUS.next+=st;MUS.step++;
+  }
+}
 function musTick(){
   if(!AC||!MUS.on)return;
   if(MUS.theme==="city"){gvTick();return;}
+  if(MUS.theme==="quiz"){bvTick();return;}
   var th=TH[MUS.theme],spb=60/th.bpm/2;
   if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.05;
   while(MUS.next<AC.currentTime+.3){
