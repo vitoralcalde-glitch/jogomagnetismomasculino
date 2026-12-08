@@ -799,7 +799,7 @@ function solid(x,y){
 }
 function fit(){
   var st=$("stage"),W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;
-  if(W>=H){W=cv.clientWidth||W;VH=H>=560?224:144;VW=Math.min(MW*T,Math.ceil(VH*W/H));cv.style.height="100%";}
+  if(W>=H){W=cv.clientWidth||W;VH=H>=560?224:144;VW=Math.ceil(VH*W/H);if(VW<184){VW=184;VH=Math.min(224,Math.ceil(184*H/W));}VW=Math.min(MW*T,VW);cv.style.height="100%";}
   else{VW=176;VH=Math.min(208,Math.round(176*H/W));cv.style.height=Math.round(W*VH/VW)+"px";}
   cv.width=VW;cv.height=VH;g.imageSmoothingEnabled=false;
 }
