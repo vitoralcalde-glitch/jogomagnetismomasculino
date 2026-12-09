@@ -2128,15 +2128,19 @@ function instTip(){
   var sa=false;try{sa=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches;}catch(e){}
   var touch=("ontouchstart" in window)||(navigator.maxTouchPoints>0);
   if(!HOSTED||sa||!touch||state.instOk)return;
-  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),w=el("div"),c=el("div","rc");w.id="inst";
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua),w=el("div"),c=el("div","rc");w.id="inst";
+  var inapp=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\/|Twitter|LinkedInApp/i.test(ua),other=ios&&/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua),steps;
+  if(inapp)steps=["Você abriu por dentro de outro aplicativo, e daqui não dá para instalar.","Toque nos três pontinhos, no canto da tela, e escolha Abrir no navegador.","No navegador, este aviso aparece de novo com o passo a passo."];
+  else if(ios&&other)steps=["Toque em Compartilhar (o quadrado com a seta, perto da barra de endereço).","Escolha Adicionar à Tela de Início.","Abra o jogo pelo ícone novo. Se a opção não aparecer, abra este link no Safari."];
+  else if(ios)steps=["Toque em Compartilhar (o quadrado com a seta).","Escolha Adicionar à Tela de Início.","Abra o jogo pelo ícone novo."];
+  else steps=["Toque no menu do navegador (três pontinhos ou três risquinhos).","Escolha Instalar app ou Adicionar à tela inicial.","Abra o jogo pelo ícone novo."];
   c.appendChild(el("span","eyebrow","ANTES DE COMEÇAR"));
-  c.appendChild(el("h2","","Instale no celular"));
+  c.appendChild(el("h2","",inapp?"Abra no navegador":"Instale no celular"));
   c.appendChild(el("p","","O jogo funciona melhor instalado: tela cheia, sem a barra do navegador."));
-  var ol=el("ol");
-  (ios?["No Safari, toque em Compartilhar (o quadrado com a seta).","Escolha Adicionar à Tela de Início.","Abra o jogo pelo ícone novo."]:["Toque nos três pontinhos do navegador.","Escolha Instalar app ou Adicionar à tela inicial.","Abra o jogo pelo ícone novo."]).forEach(function(t){ol.appendChild(el("li","",t));});
+  var ol=el("ol");steps.forEach(function(t){ol.appendChild(el("li","",t));});
   c.appendChild(ol);
   c.appendChild(el("p","sm","Instale antes de jogar: o progresso feito no navegador não passa para o app."));
-  c.appendChild(btn("btn","Entendi",function(){state.instOk=true;save();w.parentNode.removeChild(w);}));
+  c.appendChild(btn("btn",inapp?"Continuar aqui mesmo":"Entendi",function(){if(!inapp){state.instOk=true;save();}w.parentNode.removeChild(w);}));
   w.appendChild(c);document.body.appendChild(w);
 }
 instTip();
