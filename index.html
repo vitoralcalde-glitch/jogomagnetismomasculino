@@ -2447,10 +2447,10 @@ function renderRows(){
   var sx=$("secs");sx.textContent="";
   CARDS.forEach(function(s){var got=!!state.cards[s.k],w=el("button","sec"+(got?" got":""));w.type="button";w.disabled=!got;w.appendChild(el("i",null,got?(s.k.charAt(0)==="t"&&s.k.length===2?ROM[+s.k.charAt(1)-1]:"✦"):"?"));w.appendChild(el("span",null,got?s.nome:"Oculta"));w.onclick=function(){showCard(s.k,false);};sx.appendChild(w);});
   var tp=$("tips"),nk=Object.keys(state.notes),ak=Object.keys(state.arts);tp.textContent="";
-  tp.appendChild(el("span","eyebrow","EXPLORAÇÃO · "+ak.length+" DE 7 ARTEFATOS · "+nk.length+" DE "+NOTES.length+" DICAS"));
+  tp.appendChild(el("span","eyebrow","EXPLORAÇÃO · "+ak.length+" DE 7 ARTEFATOS · "+allTips().length+" DICAS"));
   if(!nk.length&&!ak.length)tp.appendChild(el("p","muted","A cidade esconde artefatos em becos e páginas soltas em quintais e praças. Os moradores dão pistas."));
   ak.forEach(function(ix){var q=el("p","p");q.appendChild(el("b",null,"◆ "+ARTN[ix][0]+". "));q.appendChild(document.createTextNode(ARTN[ix][1]));tp.appendChild(q);});
-  allTips().forEach(function(tx){tp.appendChild(el("p","min",tx));});
+  var nT=allTips().length;if(nT){var tb=btn("btn ghost","Ver as "+nT+" dica"+(nT>1?"s":"")+" que você achou",function(){tipsCard(nT-1);});tb.style.marginTop="8px";tp.appendChild(tb);}
   var box=$("rows");box.textContent="";
   DAYS.forEach(function(d){
     var r=rec(d.n),open=isOpen(d.n),seen=!!state.open[d.n]||!!r.status;
