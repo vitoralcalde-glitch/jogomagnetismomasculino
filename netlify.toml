@@ -7,3 +7,16 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
+
+# A página de vendas mora no site principal
+[[redirects]]
+  from = "/conheca"
+  to = "https://magnetismomasculino.com.br/7sombras/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/conheca/*"
+  to = "https://magnetismomasculino.com.br/7sombras/"
+  status = 301
+  force = true
