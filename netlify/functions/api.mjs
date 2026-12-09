@@ -57,7 +57,8 @@ async function access(body, register) {
   const devs = Array.isArray(rec.devices) ? rec.devices : [];
   if (!devs.includes(device)) {
     if (!register) return { ok: false, status: 401, error: "auth" };
-    if (devs.length >= MAX_DEVICES) return { ok: false, status: 403, error: "devices" };
+    // passou do limite: sai o aparelho que entrou primeiro, entra o novo (o progresso fica no e-mail)
+    while (devs.length >= MAX_DEVICES) devs.shift();
     devs.push(device); rec.devices = devs; rec.lastLogin = new Date().toISOString();
     await store.setJSON(keyOf(email), rec);
   }
