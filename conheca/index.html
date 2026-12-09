@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 Sombras · O jogo do Magnetismo Masculino</title>
+<meta name="description" content="Um jogo de 7 dias que desenvolve sua presença no mundo real. Sete Sombras, sete missões na vida real e uma IA que julga cada golpe. De Invisível a Magnético.">
+<meta property="og:title" content="7 Sombras · O jogo do Magnetismo Masculino">
+<meta property="og:description" content="Um jogo de 7 dias que desenvolve sua presença no mundo real. De Invisível a Magnético.">
+<meta property="og:image" content="https://jogomagnetismomasculino.netlify.app/conheca/m/og.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0A0A09">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A09;--surface:#14120d;--raise:#1b1811;--line:#2e2a22;--gold:#C9A84C;--gold-hi:#F1DA8A;--gold-lo:#8E7636;--text:#ECE7DC;--muted:#9c9587;--red:#D2574A;--display:"Playfair Display",Georgia,serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{max-width:100%;display:block}img{height:auto}
+a{color:inherit}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+.eyebrow{display:block;font-size:12px;font-weight:800;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,6.4vw,46px)}
+.gt{background:linear-gradient(180deg,#fff0b4 0%,var(--gold-hi) 40%,var(--gold) 74%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:0}
+.lead{font-size:clamp(17px,2.4vw,20px);color:#d8d2c5;max-width:62ch}
+section{padding:72px 0;position:relative}
+.sec-head{display:flex;flex-direction:column;gap:14px;margin-bottom:34px}
+.rule{height:1px;background:linear-gradient(90deg,var(--gold),transparent);width:160px}
+
+/* botão */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#f3dd92,#c9a84c 70%,#b3923c);color:#141008;font-weight:800;font-size:17px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:19px 34px;border-radius:6px;border:0;box-shadow:0 0 0 1px rgba(255,240,180,.35) inset,0 10px 34px rgba(201,168,76,.28);transition:transform .15s,box-shadow .15s;cursor:pointer}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,240,180,.5) inset,0 14px 44px rgba(201,168,76,.42)}
+.btn small{font-size:13px;letter-spacing:.06em;font-weight:700;opacity:.8;text-transform:none}
+.under{font-size:13.5px;color:var(--muted);margin-top:12px}
+
+/* topo */
+.bar{position:sticky;top:0;z-index:20;background:rgba(10,10,9,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.08em;text-decoration:none}
+.bar .btn{padding:11px 18px;font-size:12.5px;box-shadow:none}
+
+/* hero */
+.hero{padding:0;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero-bg{position:absolute;inset:0;background:url(m/hero.jpg) center 30%/cover no-repeat;opacity:.5}
+.hero-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,9,.72) 0%,rgba(10,10,9,.55) 35%,var(--bg) 96%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1fr;gap:34px;padding-top:44px;padding-bottom:60px;align-items:center}
+.hero h1{font-size:clamp(34px,8.4vw,62px);letter-spacing:-.005em}
+.hero h1 em{font-style:normal}
+.hero .copy{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.chips span{border:1px solid var(--gold-lo);color:var(--gold-hi);font-size:12.5px;font-weight:700;letter-spacing:.1em;padding:6px 11px;border-radius:40px;text-transform:uppercase}
+.phone{position:relative;width:min(300px,72vw);margin:0 auto;aspect-ratio:9/16;border-radius:26px;overflow:hidden;border:1px solid var(--gold);box-shadow:0 0 0 6px #050504,0 0 0 7px var(--line),0 30px 80px rgba(0,0,0,.7),0 0 60px rgba(201,168,76,.18);background:#000}
+.phone video{width:100%;height:100%;object-fit:cover}
+.sound{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(10,10,9,.85);border:1px solid var(--gold);color:var(--gold-hi);font:800 12px var(--body);letter-spacing:.16em;padding:10px 16px;border-radius:40px;cursor:pointer;white-space:nowrap}
+.sound[hidden]{display:none}
+
+/* faixa */
+.strip{padding:26px 0;border-bottom:1px solid var(--line);background:var(--surface)}
+.strip .wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;text-align:center}
+.strip b{display:block;font-family:var(--display);font-size:30px;color:var(--gold-hi);line-height:1}
+.strip span{font-size:12.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;font-weight:700}
+
+/* como funciona */
+.steps{display:grid;grid-template-columns:1fr;gap:14px;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px 20px 22px 74px;position:relative;counter-increment:s}
+.step:before{content:counter(s);position:absolute;left:18px;top:20px;width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:20px;color:var(--gold-hi)}
+.step h3{font-size:22px;margin-bottom:6px;color:#fff}
+.step p{color:#cfc9bc;font-size:16px}
+.shots{display:grid;grid-template-columns:1fr;gap:12px;margin-top:26px}
+.shot{border:1px solid var(--gold-lo);border-radius:8px;overflow:hidden;background:#000;position:relative}
+.shot span{position:absolute;left:10px;bottom:10px;background:rgba(10,10,9,.88);border:1px solid var(--gold-lo);color:var(--gold-hi);font-size:11px;font-weight:800;letter-spacing:.16em;padding:5px 9px;border-radius:3px;text-transform:uppercase}
+
+/* sombras */
+.sombras{background:linear-gradient(180deg,var(--bg),#100c0b 50%,var(--bg))}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 18px;margin:0 -20px;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{height:6px}.rail::-webkit-scrollbar-thumb{background:var(--gold-lo);border-radius:3px}
+.sb{flex:0 0 min(78vw,290px);scroll-snap-align:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.sb.boss{border-color:var(--red);box-shadow:0 0 34px rgba(210,87,74,.2)}
+.sb img{aspect-ratio:1;object-fit:cover;width:100%;filter:saturate(1.05)}
+.sb div{padding:16px 16px 20px;display:flex;flex-direction:column;gap:8px}
+.sb small{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.sb.boss small{color:var(--red)}
+.sb h3{font-size:25px;color:#fff}
+.sb p{font-size:15.5px;color:#cfc9bc;line-height:1.5}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* cidade */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px 20px}
+.card h3{font-size:21px;color:var(--gold-hi);margin-bottom:8px}
+.card p{font-size:15.5px;color:#cfc9bc}
+
+/* arquétipos */
+.arq{display:grid;grid-template-columns:1fr;gap:14px}
+.ar{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.ar img{width:112px;height:112px;object-fit:cover;border:1px solid var(--gold);border-radius:6px}
+.ar small{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.ar h3{font-size:24px;color:#fff;margin:2px 0 6px}
+.ar p{font-size:15.5px;color:#cfc9bc;font-style:italic;font-family:var(--display);font-weight:600}
+
+/* patentes */
+.ranks{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center;margin-top:8px}
+.ranks span{font-size:13px;font-weight:700;letter-spacing:.08em;padding:7px 12px;border:1px solid var(--line);border-radius:40px;color:var(--muted)}
+.ranks span:first-child{text-decoration:line-through;opacity:.7}
+.ranks span:last-child{border-color:var(--gold);color:#141008;background:linear-gradient(180deg,#f3dd92,#c9a84c);font-weight:800}
+.ranks i{color:var(--gold-lo);font-style:normal;font-size:12px}
+
+/* pra quem */
+.two{display:grid;grid-template-columns:1fr;gap:14px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px 20px}
+.list h3{font-size:22px;margin-bottom:12px}
+.list ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.list li{padding-left:28px;position:relative;font-size:16px;color:#d6d0c3}
+.list li:before{position:absolute;left:0;top:0;font-weight:800}
+.list.yes{border-color:var(--gold-lo)}.list.yes h3{color:var(--gold-hi)}.list.yes li:before{content:"◆";color:var(--gold)}
+.list.no h3{color:#b9b2a5}.list.no li:before{content:"✕";color:#7d776b}
+
+/* oferta */
+.offer{padding:0 0 76px}
+.box{border:1.5px solid var(--gold);border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,#221b0c 0%,var(--surface) 62%);padding:34px 22px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 0 70px rgba(201,168,76,.14)}
+.price{font-family:var(--display);font-weight:800;font-size:76px;line-height:1;display:flex;align-items:flex-start;gap:6px}
+.price sup{font-size:24px;margin-top:12px;font-family:var(--body);font-weight:800;color:var(--gold-hi)}
+.box ul{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-direction:column;gap:9px;text-align:left;max-width:440px}
+.box li{padding-left:26px;position:relative;font-size:16px;color:#ddd7ca}
+.box li:before{content:"◆";position:absolute;left:0;color:var(--gold)}
+.box .btn{width:100%;max-width:440px;font-size:19px;padding:22px 20px}
+.guar{display:flex;gap:14px;align-items:center;text-align:left;border-top:1px solid var(--line);padding-top:18px;margin-top:6px;max-width:440px}
+.guar b{flex:none;width:58px;height:58px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:24px;color:var(--gold-hi)}
+.guar p{font-size:14.5px;color:#cfc9bc}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{list-style:none;cursor:pointer;padding:18px 34px 18px 0;font-weight:700;font-size:17.5px;position:relative;color:#fff}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:4px;top:12px;font-size:28px;font-weight:400;color:var(--gold);transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 0 20px;color:#cfc9bc;font-size:16px;max-width:70ch}
+
+footer{border-top:1px solid var(--line);padding:34px 0 110px;text-align:center;color:var(--muted);font-size:13.5px}
+footer b{display:block;font-size:11px;letter-spacing:.3em;color:var(--gold-lo);margin-bottom:10px}
+footer a{color:var(--gold);text-decoration:none}
+
+/* botão fixo no celular */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(10,10,9,.96) 34%);transform:translateY(110%);transition:transform .3s}
+.dock.on{transform:none}
+.dock .btn{width:100%;padding:17px 10px;font-size:16px}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+@media (min-width:760px){
+  section{padding:96px 0}
+  .hero .wrap{grid-template-columns:1.15fr .85fr;gap:50px;padding-top:70px;padding-bottom:86px}
+  .phone{width:320px}
+  .strip .wrap{grid-template-columns:repeat(4,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .shots{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .arq{grid-template-columns:repeat(3,1fr)}
+  .ar{grid-template-columns:1fr;text-align:center}.ar img{width:100%;height:auto;aspect-ratio:1}
+  .two{grid-template-columns:repeat(2,1fr)}
+  .sb{flex-basis:300px}
+  .dock{display:none}
+  footer{padding-bottom:44px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="logo gt" href="#topo">7 SOMBRAS</a>
+  <a class="btn" data-buy href="#oferta">Jogar agora</a>
+</div></header>
+
+<section class="hero" id="topo">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="copy">
+      <span class="eyebrow">O jogo do Magnetismo Masculino</span>
+      <h1>Você já pensou em um jogo que desenvolve <em class="gt">sua presença no mundo real?</em></h1>
+      <p class="lead">Sete dias. Sete Sombras. Cada uma é um hábito que te deixa invisível, e só tem um jeito de vencer: cumprir a missão na vida real.</p>
+      <div class="chips"><span>7 dias</span><span>No celular</span><span>IA de verdade</span><span>Método 3P</span></div>
+      <div>
+        <a class="btn" data-buy href="#oferta">Jogar agora <small>· R$ 19</small></a>
+        <p class="under">Pagamento único. Acesso na hora, com o e-mail da compra.</p>
+      </div>
+    </div>
+    <div class="phone">
+      <video id="trailer" src="m/trailer.mp4" poster="m/poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <button class="sound" id="sound" type="button">▶ ASSISTIR COM SOM</button>
+    </div>
+  </div>
+</section>
+
+<div class="strip"><div class="wrap">
+  <div><b>7</b><span>Dias</span></div>
+  <div><b>7</b><span>Sombras</span></div>
+  <div><b>3</b><span>Pilares</span></div>
+  <div><b>1</b><span>Missão por dia</span></div>
+</div></div>
+
+<section id="como">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Como funciona</span>
+      <h2>A cidade é o mapa.<br><span class="gt">A vida real é a arena.</span></h2>
+      <div class="rule"></div>
+      <p class="lead">Você explora uma cidade noir em pixel art. Mas aqui dentro ninguém bate em Sombra nenhuma. Elas só caem quando você age fora do jogo.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Receba a missão</h3><p>Cada bairro é guardado por uma Sombra. Chegue perto e ela entrega a missão do dia. Simples, e cabe na sua rotina.</p></div>
+      <div class="step reveal"><h3>Cumpra na vida real</h3><p>No trabalho, na academia, na padaria, em casa. Qualquer lugar vira campo de treino.</p></div>
+      <div class="step reveal"><h3>Conte como foi</h3><p>Volte ao jogo e escreva o relato: o que você fez, onde foi e como as pessoas reagiram.</p></div>
+      <div class="step reveal"><h3>A IA decide o golpe</h3><p>Um Guia treinado no Método 3P lê o seu relato e julga. Relato com detalhe derruba a Sombra. Relato vago, ela foge ferida.</p></div>
+    </div>
+    <div class="shots">
+      <div class="shot reveal"><img src="m/g-missao.jpg" alt="Tela da missão do dia no jogo" loading="lazy" width="1080" height="586"><span>A missão</span></div>
+      <div class="shot reveal"><img src="m/g-luta.jpg" alt="Entrada de luta contra a Sombra O Invisível" loading="lazy" width="1080" height="586"><span>A luta</span></div>
+      <div class="shot reveal"><img src="m/g-veredito.jpg" alt="Veredito do Guia com o carimbo Derrotada" loading="lazy" width="1080" height="586"><span>O veredito</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sombras" id="sombras">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Os inimigos</span>
+      <h2>Você conhece <span class="gt">todas as sete.</span></h2>
+      <div class="rule"></div>
+      <p class="lead">Nenhuma é monstro inventado. Cada Sombra é um jeito de agir que faz um homem passar despercebido. Uma por dia, na ordem.</p>
+    </div>
+    <div class="rail">
+      <article class="sb"><img src="../img/s1.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Dia 1 · Presença</small><h3>O Invisível</h3><p>Ele entra de cabeça baixa, celular na mão, torcendo para ninguém notar. É você no automático.</p></div></article>
+      <article class="sb"><img src="../img/s2.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Dia 2 · Presença</small><h3>O Desviado</h3><p>Ele foge do olhar dos outros para não ser lido. É você entregando a conversa.</p></div></article>
+      <article class="sb"><img src="../img/s3.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Dia 3 · Presença</small><h3>O Apressado</h3><p>Ele fala correndo porque acha que ninguém vai esperar ele terminar.</p></div></article>
+      <article class="sb"><img src="../img/s4.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Dia 4 · Postura</small><h3>O Reativo</h3><p>Ele responde antes de pensar. Qualquer um aperta o botão dele.</p></div></article>
+      <article class="sb"><img src="../img/s5.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Dia 5 · Postura</small><h3>O Bonzinho</h3><p>Ele diz sim para todo mundo e depois se ressente em silêncio.</p></div></article>
+      <article class="sb"><img src="../img/s6.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Dia 6 · Posicionamento</small><h3>O Espectador</h3><p>Ele espera ser chamado. Assiste à própria vida do fundo da sala.</p></div></article>
+      <article class="sb boss"><img src="../img/s7.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Dia 7 · Chefe final</small><h3>O Homem que Você Era</h3><p>Ele tem opinião, mas engole. E carrega todas as Sombras que fugiram de você.</p></div></article>
+    </div>
+    <p class="hint">Arraste para o lado para ver as sete.</p>
+  </div>
+</section>
+
+<section id="cidade">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">A cidade</span>
+      <h2>Tem muito mais do que <span class="gt">sete lutas.</span></h2>
+      <div class="rule"></div>
+      <p class="lead">Cada jogador recebe uma cidade só dele, com bairros que se abrem conforme as Sombras caem.</p>
+    </div>
+    <div class="shots" style="margin:0 0 22px">
+      <div class="shot reveal"><img src="m/g-cidade.jpg" alt="Personagem andando pela cidade do jogo" loading="lazy" width="1080" height="586"><span>A cidade</span></div>
+      <div class="shot reveal"><img src="m/g-casa.jpg" alt="Interior de uma casa no jogo" loading="lazy" width="1080" height="586"><span>As casas</span></div>
+      <div class="shot reveal"><img src="m/g-final.jpg" alt="Tela final com a patente Magnético" loading="lazy" width="1080" height="586"><span>O final</span></div>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><h3>Vacilos</h3><p>Sombras pequenas que te param na rua com uma pergunta rápida. Acertou, ganha experiência. Errou, perde energia.</p></div>
+      <div class="card reveal"><h3>Casas de porta acesa</h3><p>Dá para entrar. Tem morador para conversar, gaveta com bilhete e cama para recuperar a energia. Vacilo não entra.</p></div>
+      <div class="card reveal"><h3>O Guia</h3><p>Uma IA que conversa com você a qualquer hora, sobre a missão ou sobre uma situação real da sua semana.</p></div>
+      <div class="card reveal"><h3>Páginas e artefatos</h3><p>Dicas do método escondidas pelo mapa e objetos que dão poderes. Quem explora, acha.</p></div>
+      <div class="card reveal"><h3>Skills e níveis</h3><p>Cada Sombra derrotada libera uma habilidade. Seus atributos de Presença, Postura e Posicionamento sobem a cada golpe.</p></div>
+      <div class="card reveal"><h3>Seu progresso salvo</h3><p>Entrou com o mesmo e-mail em outro aparelho, continua de onde parou. Joga no celular ou no computador.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="arquetipos" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Seu personagem</span>
+      <h2>Três arquétipos. <span class="gt">O jogo escolhe o seu.</span></h2>
+      <div class="rule"></div>
+      <p class="lead">Na entrada você responde a um rito curto, e ele revela qual dos três vai ser o seu Guia durante os sete dias.</p>
+    </div>
+    <div class="arq">
+      <div class="ar reveal"><img src="../img/aguia.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Presença</small><h3>A Águia</h3><p>Ela vê o que você entrega antes de falar.</p></div></div>
+      <div class="ar reveal"><img src="../img/lobo.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Postura</small><h3>O Lobo</h3><p>Ele não reage. Ele decide.</p></div></div>
+      <div class="ar reveal"><img src="../img/leao.jpg" alt="" loading="lazy" width="560" height="560"><div><small>Posicionamento</small><h3>O Leão</h3><p>Ele ocupa o lugar sem pedir licença.</p></div></div>
+    </div>
+    <div class="sec-head reveal" style="margin:44px 0 0">
+      <span class="eyebrow">A jornada</span>
+      <h2 style="font-size:clamp(26px,5.4vw,38px)">De Invisível a <span class="gt">Magnético.</span></h2>
+      <div class="ranks"><span>Invisível</span><i>›</i><span>Notado</span><i>›</i><span>Presente</span><i>›</i><span>Ouvido</span><i>›</i><span>Firme</span><i>›</i><span>Respeitado</span><i>›</i><span>Influente</span><i>›</i><span>Magnético</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pra-quem" style="padding-top:0">
+  <div class="wrap">
+    <div class="two">
+      <div class="list yes reveal"><h3>É para você se</h3><ul>
+        <li>Você entra nos lugares e ninguém percebe.</li>
+        <li>Te interrompem, e a sua opinião não muda a conversa.</li>
+        <li>Você diz sim querendo dizer não.</li>
+        <li>Você já leu e assistiu muito sobre confiança, e na hora trava do mesmo jeito.</li>
+        <li>Você aprende melhor fazendo do que ouvindo.</li>
+      </ul></div>
+      <div class="list no reveal"><h3>Não é para você se</h3><ul>
+        <li>Você quer só jogar, sem sair do sofá. Aqui a luta é na rua.</li>
+        <li>Você procura frase pronta ou truque para manipular alguém.</li>
+        <li>Você espera virar outra pessoa em uma semana. São sete dias de treino, não de mágica.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="offer" id="oferta">
+  <div class="wrap">
+    <div class="box reveal">
+      <span class="eyebrow">Preço de lançamento</span>
+      <h2><span class="gt">7 Sombras</span></h2>
+      <div class="price gt"><sup>R$</sup>19</div>
+      <p style="color:var(--muted);font-size:15px;margin-top:-6px">Pagamento único. Sem assinatura, sem mensalidade.</p>
+      <ul>
+        <li>O jogo completo: 7 territórios, 7 Sombras, 7 missões.</li>
+        <li>O Guia com IA julgando cada relato e conversando com você.</li>
+        <li>Acesso na hora, com o e-mail da compra.</li>
+        <li>Joga no celular ou no computador, em até 3 aparelhos.</li>
+        <li>Progresso salvo, para continuar de onde parou.</li>
+      </ul>
+      <a class="btn" data-buy href="#oferta">Jogar agora</a>
+      <div class="guar"><b>7</b><p><strong style="color:#fff">Garantia de 7 dias.</strong> Entrou, jogou e não fez sentido? É só pedir o reembolso pela Kiwify dentro do prazo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap" style="max-width:820px">
+    <div class="sec-head reveal"><span class="eyebrow">Dúvidas</span><h2>Antes de <span class="gt">entrar na cidade.</span></h2><div class="rule"></div></div>
+    <details><summary>Preciso baixar algum aplicativo?</summary><p>Não. O jogo abre direto no navegador. No celular, ele mesmo ensina a colocar um ícone na tela inicial, para abrir em tela cheia como um app.</p></details>
+    <details><summary>Funciona no meu celular?</summary><p>Funciona em iPhone e Android, e também no computador. No celular, o jogo roda com a tela deitada.</p></details>
+    <details><summary>Como eu recebo o acesso?</summary><p>Assim que o pagamento é confirmado, o seu e-mail é liberado. Você abre o jogo e entra com o mesmo e-mail que usou na compra, sem senha. No Pix costuma levar poucos minutos.</p></details>
+    <details><summary>Quanto tempo leva por dia?</summary><p>A missão do dia é feita no meio da sua rotina, não toma um horário à parte. Dentro do jogo, ler a missão e escrever o relato levam alguns minutos. Explorar a cidade é com você.</p></details>
+    <details><summary>A IA lê mesmo o que eu escrevo?</summary><p>Lê. É uma inteligência artificial de verdade, treinada no Método 3P. Ela comenta o que você fez, aponta o que faltou e decide a força do golpe. Relato vago não passa.</p></details>
+    <details><summary>E se eu não conseguir fazer a missão num dia?</summary><p>Toda missão tem uma versão mínima para o dia impossível. E o jogo espera: o próximo território só abre depois que a Sombra do dia cai, sem prazo para você perder.</p></details>
+    <details><summary>Isso é um curso?</summary><p>Não. Não tem vídeo para assistir nem apostila. É um jogo de sete dias em que você pratica uma coisa por dia e recebe retorno na hora.</p></details>
+    <details><summary>O que é o Método 3P?</summary><p>É o método do Vitor Alcalde: Presença, Postura e Posicionamento. Presença é o que você comunica antes de falar. Postura é como você reage quando é testado. Posicionamento é o lugar que você ocupa no ambiente.</p></details>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <b>7 SOMBRAS · MÉTODO 3P · VITOR ALCALDE</b>
+  <p>Já comprou? <a href="../">Entrar no jogo</a></p>
+  <p style="margin-top:10px">Este jogo é um treino de comportamento e não promete resultado. O que muda depende da sua prática.</p>
+</div></footer>
+
+<div class="dock" id="dock"><a class="btn" data-buy href="#oferta">Jogar agora · R$ 19</a></div>
+
+<script>
+(function(){
+  /* Link do checkout da Kiwify. Enquanto estiver vazio, os botões levam até a oferta. */
+  var CHECKOUT="";
+  /* ID do pixel da Meta. Enquanto estiver vazio, nenhum pixel é carregado. */
+  var PIXEL="";
+
+  var buys=document.querySelectorAll("[data-buy]");
+  function withUtm(u){try{var q=location.search.replace(/^\?/,"");if(!q)return u;return u+(u.indexOf("?")>=0?"&":"?")+q;}catch(e){return u;}}
+  /* Só o botão da caixa de oferta vai ao checkout. Os outros rolam até a oferta. */
+  for(var i=0;i<buys.length;i++)(function(a){
+    if(!CHECKOUT||!a.closest("#oferta"))return;
+    a.href=withUtm(CHECKOUT);
+    a.addEventListener("click",function(){try{if(window.fbq)fbq("track","InitiateCheckout");}catch(e){}});
+  })(buys[i]);
+
+  var v=document.getElementById("trailer"),s=document.getElementById("sound");
+  s.addEventListener("click",function(){v.muted=false;v.loop=false;v.currentTime=0;v.controls=true;v.play();s.hidden=true;});
+
+  var dock=document.getElementById("dock"),offer=document.getElementById("oferta");
+  function onScroll(){
+    var y=window.scrollY||document.documentElement.scrollTop,r=offer.getBoundingClientRect();
+    var inView=r.top<window.innerHeight*.75&&r.bottom>120;
+    dock.classList.toggle("on",y>520&&!inView);
+  }
+  window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+  var rv=document.querySelectorAll(".reveal");
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{rootMargin:"0px 0px -8% 0px"});
+    for(var j=0;j<rv.length;j++)io.observe(rv[j]);
+  }else for(var k=0;k<rv.length;k++)rv[k].classList.add("in");
+
+  if(PIXEL){
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+    fbq("init",PIXEL);fbq("track","PageView");
+  }
+})();
+</script>
+</body>
+</html>
