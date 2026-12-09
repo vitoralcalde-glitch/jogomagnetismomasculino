@@ -213,6 +213,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .eqit.on{border-color:var(--gold);background:rgba(201,168,76,.1);cursor:default}
 .eqn{font-size:12px;color:var(--muted);margin:0;line-height:1.35}
 .eqi .linkbtn{align-self:flex-start}
+#muralC[hidden],#equipC:empty,#tips:empty,#status:empty{display:none!important}
 .mbig{margin:2px 0;font-size:15px;color:var(--text,#ece7dc)}.mbig b{font-family:var(--display);font-size:30px;color:var(--gold-hi);margin-right:6px}
 .mrows{display:flex;flex-direction:column;gap:6px}
 .mrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;font-size:13.5px;color:var(--muted)}
@@ -342,8 +343,10 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .steps{gap:8px}
   .mbody{padding:11px 13px;gap:8px}
   .mbody h2{font-size:21px}
-  #v-jornada .wrap{display:grid;grid-template-columns:1fr 1fr;align-items:start;grid-auto-flow:dense}
-  #v-jornada #extras{grid-column:1/-1;gap:10px}
+  #v-jornada .wrap{display:block;column-count:2;column-gap:14px}
+  #v-jornada .wrap>*{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 14px}
+  #v-jornada #extras{column-span:all;-webkit-column-span:all;gap:10px}
+  #v-jornada #extras:empty{display:none}
   #v-jornada #aval{display:none}
   #v-jornada .tasks{grid-template-columns:repeat(2,minmax(0,1fr))}
   #v-jornada .task{padding:8px 12px}
