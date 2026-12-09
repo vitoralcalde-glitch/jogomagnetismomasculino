@@ -416,7 +416,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
 .task.on{cursor:default}
 .task.on .ck{color:var(--ok);border-color:#3d5a45}
 </style>
-<div id="sheet" hidden><div class="sheethead"><strong id="sheetT"></strong><button class="btn ghost" id="sheetX" type="button">Voltar ao mapa</button></div><button id="toTop" type="button" aria-label="Voltar ao topo" hidden>▲ TOPO</button><main id="main">
+<div id="sheet" hidden><div class="sheethead"><strong id="sheetT"></strong><button class="outtop" id="outTop" type="button" hidden>Sair</button><button class="btn ghost" id="sheetX" type="button">Voltar ao mapa</button></div><button id="toTop" type="button" aria-label="Voltar ao topo" hidden>▲ TOPO</button><main id="main">
   <section class="view" id="v-rito" hidden><div class="wrap rito" id="ritoBox"></div></section>
 
   <section class="view" id="v-desafio" hidden><div class="wrap">
@@ -482,6 +482,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
 .test{display:flex;flex-direction:column;gap:10px;border:1px dashed var(--line);border-radius:3px;padding:14px}
 .test label{display:flex;gap:10px;align-items:center;font-size:14.5px}
 .test input{width:18px;height:18px;accent-color:var(--gold)}
+.outtop{margin-left:auto;margin-right:10px;background:none;border:1px solid var(--line);border-radius:3px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:9px 11px;cursor:pointer;white-space:nowrap}.outtop[hidden]{display:none}
 .linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px;text-align:left}
 </style>
   <section class="view" id="v-jornada" hidden><div class="wrap">
@@ -2935,17 +2936,18 @@ $("resetBtn").onclick=function(){
   var t=state.test,cd=state.code,co=state.codeOk,em=state.email,dv=state.dev,io=state.instOk;state=fresh();state.test=t;state.code=cd;state.codeOk=co;state.email=em;state.dev=dv;state.instOk=io;regenWorld();rito={step:0,score:{aguia:0,lobo:0,leao:0}};save();route();
 };
 var outArm=false;
-$("outBtn").onclick=function(){
-  var b=this,lbl="Sair da conta neste aparelho";
-  if(!outArm){outArm=true;b.textContent=state.email?"Toque de novo para sair. Seu progresso fica salvo no seu e-mail.":"Toque de novo para sair. O personagem de teste deste aparelho será apagado.";setTimeout(function(){if(outArm){outArm=false;b.textContent=lbl;}},6000);return;}
+$("outBtn").onclick=function(){outTap(this,"Sair da conta neste aparelho",state.email?"Toque de novo para sair. Seu progresso fica salvo no seu e-mail.":"Toque de novo para sair. O personagem de teste deste aparelho será apagado.");};
+$("outTop").onclick=function(){outTap(this,"Sair","Sair mesmo?");};
+function outTap(b,lbl,ask){
+  if(outArm!==b){outArm=b;b.textContent=ask;setTimeout(function(){if(outArm===b){outArm=false;b.textContent=lbl;}},6000);return;}
   outArm=false;
   var done=function(){kickOut("",true);};
   if(!HOSTED||!state.email||!state.dev||!state.pacto){done();return;}
-  b.disabled=true;b.textContent="Salvando seu progresso...";
+  b.disabled=true;b.textContent=b.id==="outTop"?"Salvando...":"Salvando seu progresso...";
   var cp={};for(var k in state)if(k!=="code"&&k!=="codeOk"&&k!=="dev"&&k!=="instOk")cp[k]=state[k];
   fetch("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:state.email,device:state.dev,state:cp})}).then(function(r){
     if(r.ok||r.status===401||r.status===403)done();else throw 0;
-  }).catch(function(){b.disabled=false;b.textContent="Sem conexão. Não deu para salvar seu progresso, tente sair de novo.";});
+  }).catch(function(){b.disabled=false;b.textContent=b.id==="outTop"?"Sem conexão":"Sem conexão. Não deu para salvar seu progresso, tente sair de novo.";});
 };
 
 /* ---------- navegação ---------- */
@@ -2954,7 +2956,7 @@ function show(v){
   $("sheet").hidden=game;$("sheet").classList.toggle("full",v==="rito");
   ["rito","desafio","mentor","jornada"].forEach(function(x){$("v-"+x).hidden=x!==v;});
   $("nav").hidden=v==="rito";document.querySelector(".top").hidden=v==="rito";
-  $("sheetT").textContent={desafio:"Missão",mentor:guia().nome,jornada:"Personagem"}[v]||"";
+  $("sheetT").textContent={desafio:"Missão",mentor:guia().nome,jornada:"Personagem"}[v]||"";$("outTop").hidden=!(HOSTED&&v==="jornada");$("outTop").textContent="Sair";
   renderHead();running=game;musSync();
   if(game){
     fit();renderDayCore();fillEcos();startLoop();
