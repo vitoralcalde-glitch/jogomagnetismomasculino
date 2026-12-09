@@ -534,7 +534,18 @@ if(state.pacto&&!state.attr0){
   for(var di=1;di<=7;di++)if((state.days[di]||{}).status==="ok"){state.attr[PK[DAYS[di-1].pilar]]+=13;state.xp+=160;}
 }
 for(var dj=1;dj<=7;dj++)if((state.days[dj]||{}).status==="ok"&&!state.skills[dj])state.skills[dj]={uses:0};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}syncSoon();}
+/* progresso também no servidor, para continuar em outro aparelho */
+var syncT=null,syncLast="";
+function syncNow(keep){
+  if(syncT){clearTimeout(syncT);syncT=null;}
+  if(!HOSTED||!state.email||!state.codeOk||!state.pacto||!state.dev)return;
+  var cp={};for(var k in state)if(k!=="code"&&k!=="codeOk"&&k!=="dev"&&k!=="instOk")cp[k]=state[k];
+  var body=JSON.stringify({email:state.email,device:state.dev,state:cp});if(body===syncLast)return;syncLast=body;
+  try{fetch("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:body,keepalive:!!keep&&body.length<60000}).catch(function(){syncLast="";});}catch(e){syncLast="";}
+}
+function syncSoon(){if(typeof HOSTED==="undefined"||!HOSTED||syncT)return;syncT=setTimeout(function(){syncT=null;syncNow(false);},20000);}
+document.addEventListener("visibilitychange",function(){if(document.hidden)syncNow(true);});
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function rec(n){return state.days[n]||{};}
 function isDone(n){return rec(n).status==="ok";}
@@ -574,13 +585,13 @@ function getSample(){
   return samplePromise;
 }
 function hostedSample(input,opts){
-  return fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:String(input).slice(0,12000),code:state.code||""})}).then(function(r){
-    if(r.status===401)throw {code:"auth"};if(r.status===429)throw {code:"rate_limited"};if(!r.ok)return r.json().then(function(j){throw {code:"server",diag:[j.error,j.status,j.detail].filter(Boolean).join(" · ")||("http "+r.status)};},function(){throw {code:"server",diag:"http "+r.status};});return r.json();
+  return fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:String(input).slice(0,12000),code:state.code||"",email:state.email||"",device:state.dev||""})}).then(function(r){
+    if(r.status===401||r.status===403){state.codeOk=false;save();throw {code:"auth"};}if(r.status===429)throw {code:"rate_limited"};if(!r.ok)return r.json().then(function(j){throw {code:"server",diag:[j.error,j.status,j.detail].filter(Boolean).join(" · ")||("http "+r.status)};},function(){throw {code:"server",diag:"http "+r.status};});return r.json();
   }).then(function(j){var t=String(j.text||"");if(opts&&opts.onText)opts.onText({text:t});return {text:t};});
 }
 function aiError(e){
   if(e&&e.code==="server")return "Seu guia não respondeu desta vez. Seu texto continua salvo, é só enviar de novo. [diagnóstico: "+e.diag+"]";
-  if(e&&e.code==="auth")return "Seu código de acesso não foi aceito. Apague tudo na Ficha e entre de novo com o código certo.";
+  if(e&&e.code==="auth")return "Seu acesso não foi reconhecido neste aparelho. Feche o jogo, abra de novo e entre com o e-mail da compra. Seu progresso continua salvo.";
   if(e&&e.code==="rate_limited")return "Seu guia está com muitas conversas agora. Espere um minuto e envie de novo.";
   if(e&&e.code==="not_granted")return "Seu guia precisa da sua permissão para responder. Envie de novo e aceite o pedido.";
   return "Seu guia não respondeu desta vez. Seu texto continua salvo, é só enviar de novo."+(HOSTED?" [diagnóstico: "+String((e&&(e.code||e.name||e.message))||"desconhecido").slice(0,60)+"]":"");
@@ -1683,17 +1694,32 @@ function renderRito(){
   var c=el("div","card gold in"),s=rito.step;
   if(HOSTED&&!state.codeOk){
     c.appendChild(el("span","eyebrow","ACESSO"));
-    c.appendChild(el("h1","title gt","Tem o código?"));
-    c.appendChild(el("p","lead","Esta cidade só abre para quem tem o código de acesso."));
-    var lc=el("label","step","CÓDIGO DE ACESSO");lc.htmlFor="code";c.appendChild(lc);
-    var ic=el("input");ic.id="code";ic.type="text";ic.maxLength=40;ic.autocomplete="off";ic.autocapitalize="off";c.appendChild(ic);
+    c.appendChild(el("h1","title gt","Entre com o e-mail da compra"));
+    c.appendChild(el("p","lead","Use o mesmo e-mail que você usou para comprar. É ele que abre a cidade."));
+    var lc=el("label","step","E-MAIL DA COMPRA");lc.htmlFor="code";c.appendChild(lc);
+    var ic=el("input");ic.id="code";ic.type="email";ic.inputMode="email";ic.maxLength=160;ic.autocomplete="email";ic.autocapitalize="off";ic.spellcheck=false;if(state.email)ic.value=state.email;c.appendChild(ic);
     var ec=el("p","err");ec.hidden=true;c.appendChild(ec);
     var bc2=btn("btn","Entrar",function(){
-      var v=ic.value.trim();if(!v)return;bc2.disabled=true;ec.hidden=true;
-      fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({check:true,code:v})}).then(function(r){
-        if(r.ok){state.code=v;state.codeOk=true;save();renderRito();}
-        else{bc2.disabled=false;ec.textContent=r.status===401?"Código errado. Confere e tenta de novo.":"O servidor não respondeu direito. Tenta de novo em instantes.";ec.hidden=false;}
-      }).catch(function(){bc2.disabled=false;ec.textContent="Sem conexão com o servidor. Tenta de novo.";ec.hidden=false;});
+      var v=ic.value.trim(),isMail=v.indexOf("@")>0;if(!v)return;bc2.disabled=true;ec.hidden=true;
+      if(!state.dev)state.dev="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+      var fail=function(m){bc2.disabled=false;ec.textContent=m;ec.hidden=false;};
+      fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(isMail?{email:v,device:state.dev}:{code:v})}).then(function(r){
+        return r.json().catch(function(){return {};}).then(function(j){
+          if(r.ok){
+            var dev=state.dev,pr=j.progress&&j.progress.state;
+            if(pr&&pr.pacto&&!state.pacto){state=fresh();for(var k9 in pr)state[k9]=pr[k9];state.dev=dev;}
+            if(isMail){state.email=v.toLowerCase();state.code="";}else state.code=v;
+            state.codeOk=true;save();
+            if(pr&&pr.pacto){location.hash="jogo";location.reload();return;}
+            renderRito();
+          }
+          else if(j.error==="not_found")fail("Não encontrei compra com esse e-mail. Confira se é o mesmo da compra. Se você acabou de pagar, espere um minuto e tente de novo.");
+          else if(j.error==="revoked")fail("O acesso deste e-mail foi cancelado.");
+          else if(j.error==="devices")fail("Este e-mail já está em uso em 3 aparelhos. Fale com o suporte para liberar mais um.");
+          else if(r.status===401)fail(isMail?"Não consegui confirmar esse e-mail. Confira e tente de novo.":"Código errado. Confira e tente de novo.");
+          else fail("O servidor não respondeu direito. Tente de novo em instantes.");
+        });
+      }).catch(function(){fail("Sem conexão com o servidor. Tente de novo.");});
     });
     c.appendChild(bc2);box.appendChild(c);return;
   }
@@ -2098,7 +2124,7 @@ var armed=false;
 $("resetBtn").onclick=function(){
   if(!armed){armed=true;this.textContent="Toque de novo para confirmar. Isso apaga personagem, relatos e conversa.";return;}
   armed=false;this.textContent="Apagar tudo e criar o personagem de novo";
-  var t=state.test,cd=state.code,co=state.codeOk;state=fresh();state.test=t;state.code=cd;state.codeOk=co;regenWorld();rito={step:0,score:{aguia:0,lobo:0,leao:0}};save();route();
+  var t=state.test,cd=state.code,co=state.codeOk,em=state.email,dv=state.dev,io=state.instOk;state=fresh();state.test=t;state.code=cd;state.codeOk=co;state.email=em;state.dev=dv;state.instOk=io;regenWorld();rito={step:0,score:{aguia:0,lobo:0,leao:0}};save();route();
 };
 
 /* ---------- navegação ---------- */
