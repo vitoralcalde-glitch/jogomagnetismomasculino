@@ -151,6 +151,34 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #mapCap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--gold);background:rgba(10,10,9,.75);border:1px solid var(--line);padding:4px 10px;white-space:nowrap;pointer-events:none}
 #rot{display:none;position:absolute;inset:0;z-index:30;background:rgba(8,8,7,.88);align-items:center;justify-content:center;padding:22px}
 #rot.off{display:none!important}
+#bt{position:fixed;inset:0;z-index:45;overflow:hidden;background:transparent;cursor:pointer}
+#bt .fl{position:absolute;inset:0;background:#fff;opacity:0;animation:btfl .42s linear 1}
+#bt .bar{position:absolute;left:0;width:100%;background:#070706;transform:translateX(-101%);animation:btbar .3s cubic-bezier(.6,0,.3,1) forwards}
+#bt .bar:nth-child(even){transform:translateX(101%);animation-name:btbar2}
+#bt .ring{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;border-radius:50%;background:repeating-conic-gradient(rgba(201,168,76,.16) 0 6deg,transparent 6deg 14deg);opacity:0;animation:btring 1.6s linear .5s forwards}
+#bt.red .ring{background:repeating-conic-gradient(rgba(210,87,74,.2) 0 6deg,transparent 6deg 14deg)}
+#bt .slash{position:absolute;left:-10%;top:50%;width:120%;height:74px;margin-top:-37px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold-hi) 50%,var(--gold) 80%,transparent);transform:rotate(-9deg) scaleX(0);animation:btslash .28s ease-out .55s forwards}
+#bt.red .slash{background:linear-gradient(90deg,transparent,#8f3329 20%,#D2574A 50%,#8f3329 80%,transparent)}
+#bt .side{position:absolute;top:50%;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0}
+#bt .side.l{left:8%;transform:translate(-60vw,-50%);animation:btl .34s cubic-bezier(.2,.9,.3,1.2) .62s forwards}
+#bt .side.r{right:8%;transform:translate(60vw,-50%);animation:btr .34s cubic-bezier(.2,.9,.3,1.2) .72s forwards}
+#bt .side b{font-size:11px;letter-spacing:.22em;color:var(--gold-hi);text-shadow:0 2px 6px #000;white-space:nowrap}
+#bt .side canvas{width:84px;height:112px;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 6px 10px rgba(0,0,0,.8))}
+#bt .side .pimg,#bt .side .av{width:min(30vw,34vh);height:min(30vw,34vh);max-width:none;border:2px solid var(--gold);box-shadow:0 8px 30px rgba(0,0,0,.8)}
+#bt.red .side.r .pimg{border-color:#D2574A;box-shadow:0 0 34px rgba(210,87,74,.55)}
+#bt .vs{position:absolute;left:50%;top:50%;font-family:var(--display);font-size:64px;font-weight:900;color:#fff;text-shadow:0 0 18px var(--gold),0 4px 0 #000;transform:translate(-50%,-50%) scale(4);opacity:0;animation:btvs .3s cubic-bezier(.2,.9,.3,1.3) .92s forwards}
+#bt .ttl{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-family:var(--display);font-size:clamp(20px,5.2vw,34px);color:var(--gold-hi);text-shadow:0 3px 10px #000;opacity:0;animation:btup .3s ease-out 1.05s forwards}
+#bt .ttl small{display:block;font-family:var(--body,inherit);font-size:11px;letter-spacing:.24em;color:#e9e4d8;margin-bottom:4px}
+#bt.out{animation:btout .25s ease-in forwards}
+@keyframes btfl{0%{opacity:.95}22%{opacity:0}44%{opacity:.85}70%{opacity:0}85%{opacity:.5}100%{opacity:0}}
+@keyframes btbar{to{transform:translateX(0)}}@keyframes btbar2{to{transform:translateX(0)}}
+@keyframes btring{0%{opacity:0;transform:rotate(0)}15%{opacity:1}100%{opacity:1;transform:rotate(40deg)}}
+@keyframes btslash{to{transform:rotate(-9deg) scaleX(1)}}
+@keyframes btl{to{opacity:1;transform:translate(0,-50%)}}@keyframes btr{to{opacity:1;transform:translate(0,-50%)}}
+@keyframes btvs{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes btup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes btout{to{opacity:0;transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){#bt *{animation-duration:.01s!important;animation-delay:0s!important}}
 .tiprow{display:flex;gap:8px;width:100%;max-width:440px}.tiprow .btn{flex:1;width:auto;padding-left:6px;padding-right:6px}
 .rc{width:100%;max-width:330px;background:#14120d;border:1px solid var(--gold);border-radius:6px;padding:28px 22px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .rc h2{font-family:var(--display);font-size:30px;line-height:1.1;margin:0;color:var(--gold-hi)}
@@ -1112,7 +1140,7 @@ function interact(){
   var np=npcPos();if(np.x===t.x&&np.y===t.y){location.hash="mentor";return;}
   for(var ci=0;ci<CITS.length;ci++)if(CITS[ci].x===t.x&&CITS[ci].y===t.y){talk(CITS[ci]);return;}
   var d=districtAt(t.x,t.y),sp=SP[d];
-  if(sp.x===t.x&&sp.y===t.y&&!isDone(d)){meet(d);location.hash="desafio";}
+  if(sp.x===t.x&&sp.y===t.y&&!isDone(d)){meet(d);P.path=[];pad=null;battleIntro({boss:true,n:d,name:DAYS[d-1].sombra.toUpperCase(),small:"SOMBRA DO TERRITÓRIO "+ROM[d-1]+(d===7?" · CHEFE FINAL":""),title:DAYS[d-1].sombra},function(){location.hash="desafio";});}
 }
 function onTile(){
   if(IN){inTile();return;}
@@ -1384,7 +1412,30 @@ function sfx(n){
   else if(n==="quiz"){tone(440,.05,"square",.04);tone(440,.05,"square",.04,.1);tone(660,.09,"square",.04,.2);}
   else if(n==="crumble"){for(var i=0;i<8;i++)tone(50+Math.random()*70,.28,"sawtooth",.06,i*.06);}
   else if(n==="talk"){tone(300,.04,"square",.03);tone(360,.04,"square",.03,.06);}
+  else if(n==="fight"){for(var f1=0;f1<6;f1++)tone(180+f1*90,.07,"sawtooth",.06,f1*.045);tone(70,.35,"triangle",.2,.3);tone(880,.25,"square",.05,.32);tone(60,.4,"triangle",.2,.62);}
+  else if(n==="boss"){for(var f2=0;f2<10;f2++)tone(90+f2*45,.09,"sawtooth",.07,f2*.05);tone(55,.6,"sawtooth",.16,.55);tone(52,.6,"triangle",.24,.55);tone(110,.5,"square",.05,.6);tone(49,.9,"triangle",.24,.95);tone(233,.8,"sawtooth",.05,.95);tone(277,.8,"sawtooth",.05,.95);}
   else if(n==="freeze"){tone(1200,.3,"sine",.05);tone(900,.4,"sine",.04,.1);}
+}
+/* entrada de luta: clarão, faixas fechando, herói x inimigo */
+var btBusy=false;
+function battleIntro(o,cb){
+  if(btBusy)return;btBusy=true;
+  var w=el("div"),i,done=false;w.id="bt";if(o.boss)w.className="red";
+  w.appendChild(el("div","fl"));
+  for(i=0;i<8;i++){var b=el("div","bar");b.style.top=(i*12.5)+"%";b.style.height="12.7%";b.style.animationDelay=(.16+i*.035)+"s";w.appendChild(b);}
+  w.appendChild(el("div","ring"));w.appendChild(el("div","slash"));
+  var spr=function(src){var c=document.createElement("canvas");c.width=12;c.height=16;c.getContext("2d").drawImage(src,0,0,12,16);return c;};
+  var L=el("div","side l"),Rr=el("div","side r");
+  if(o.boss){var av=avatar(120);av.style.filter="";L.appendChild(av);Rr.appendChild(shade(o.n,""));}
+  else{L.appendChild(spr(PLs()[0]));Rr.appendChild(spr(SOMB));}
+  L.appendChild(el("b","",(state.nome||"VOCÊ").toUpperCase()));Rr.appendChild(el("b","",o.name));
+  w.appendChild(L);w.appendChild(Rr);w.appendChild(el("div","vs","VS"));
+  var tt=el("div","ttl");tt.appendChild(el("small","",o.small));tt.appendChild(document.createTextNode(o.title));w.appendChild(tt);
+  document.body.appendChild(w);
+  shake(450);sfx(o.boss?"boss":"fight");
+  var fin=function(){if(done)return;done=true;try{cb();}catch(e){}w.classList.add("out");setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);btBusy=false;},260);};
+  var tm=setTimeout(fin,o.boss?2300:1850);
+  w.onclick=function(){clearTimeout(tm);fin();};
 }
 /* vinhetas de comemoração */
 function jingle(kind){
@@ -1466,6 +1517,9 @@ function resetLife(){ECOS=[];PARTS=[];fillEcos();}
 function dirTxt(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx>0?"a leste":"a oeste"):(dy>0?"ao sul":"ao norte");}
 function startQuiz(eco){
   immune=performance.now()+1e9;P.path=[];P.target=null;pad=null;quizOn=true;musSync();
+  battleIntro({boss:false,name:"VACILO",small:"UM VACILO TE PAROU",title:"Responda rápido."},function(){startQuiz2(eco);});
+}
+function startQuiz2(eco){
   var pil=PK[DAYS[eco.k-1].pilar],seen=state.qseen=state.qseen||{},fr0=function(l){return l.filter(function(q){return !seen[QUIZ.indexOf(q)];});},pool=fr0(QUIZ.filter(function(q){return q.p===pil;}));
   if(!pool.length)pool=fr0(QUIZ);if(!pool.length){state.qseen=seen={};pool=QUIZ.filter(function(q){return q.p===pil;});}
   var q=pool[Math.floor(Math.random()*pool.length)];seen[QUIZ.indexOf(q)]=1;
