@@ -870,7 +870,7 @@ var IN=null,RW=9,RH=7;
 var HLINES=["Entrou sem bater? Pelo menos entrou de cabeça erguida. Já é mais do que a maioria.","Aqui dentro Vacilo não entra. Lá fora é com você.","Meu avô dizia: quem fala devagar não precisa repetir.","Eu reparo em quem passa na rua. Quem anda olhando pro chão eu nem lembro o rosto.","Quer um conselho de graça? Termina a frase. Todo mundo engole o final.","Ontem falei não pra um favor e o mundo não acabou. Recomendo.","Você tem cara de quem está treinando alguma coisa. Continua, está aparecendo.","Na rua todo mundo corre. Quem anda no próprio ritmo parece dono do lugar.","Pode sentar, mas senta direito. Postura também vale dentro de casa.","Sabe quem eu respeito? Quem cumprimenta olhando no olho e não some depois."];
 var BOOKS=["Presença não é falar alto. É estar inteiro onde você está.","Quem explica demais está pedindo permissão.","Três segundos de silêncio antes de responder valem mais que uma resposta rápida.","Ninguém te nota pelo que você pensa. Te notam pelo que você sustenta.","O não dito com calma é mais forte que o sim dito com medo.","Quem chega primeiro na conversa escolhe o assunto."];
 var DNOTES=["Hoje, cumprimente uma pessoa a mais do que ontem.","Antes de entrar, respire. Depois entre.","Ombros para trás. O resto vem junto.","Fale um pouco mais devagar hoje. Só hoje.","Olhe nos olhos até a pessoa terminar a frase."];
-function hHash(x,y){return ((x*73856093)^(y*19349663))>>>0;}
+function hHash(x,y){return ((x*73856093)^(y*19349663))&0x7fffffff;}
 function isDoor(x,y){return GR[y*MW+x]==="h"&&GR[(y+1)*MW+x]!=="h"&&GR[y*MW+x-1]!=="h";}
 function canEnter(x,y){
   if(!isDoor(x,y)||hHash(x,y)%5>2)return false;
@@ -1666,7 +1666,8 @@ function frame(ts){
     else{P.px+=Math.sign(tx-P.px)*Math.min(sp,Math.abs(tx-P.px));P.py+=Math.sign(ty-P.py)*Math.min(sp,Math.abs(ty-P.py));}
   }
   if($("cer").hidden)life(ts,dt);
-  draw(ts);raf=requestAnimationFrame(frame);
+  try{draw(ts);}catch(e){if(IN){try{leaveHouse();}catch(e2){IN=null;}}}
+  raf=requestAnimationFrame(frame);
 }
 function startLoop(){if(!raf){lastTs=0;raf=requestAnimationFrame(frame);}}
 cv.addEventListener("click",function(e){
