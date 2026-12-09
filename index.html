@@ -39,7 +39,7 @@ button,textarea,input{font:inherit;color:inherit}
   <canvas id="world" width="176" height="144" aria-label="Mapa da cidade. Toque para andar."></canvas>
   <div id="toast" aria-live="polite"></div>
   <div id="mapCap"></div>
-  <div id="rot">Vire o celular para jogar na horizontal</div>
+  <div id="rot"><div class="rc"><svg class="ph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="50" r="2.4" fill="currentColor"/></svg><h2>Vire o celular</h2><p>O jogo foi feito para a tela deitada.</p><p class="sm">Não virou? Desligue a trava de rotação do celular.</p><button type="button" id="rotSkip">Jogar em pé mesmo assim</button></div></div>
   <div id="pl"><span class="plab">SKILLS</span><div class="slots" id="slots"></div></div>
   <div id="pr"><div id="msg" aria-live="polite"><b id="msgWho"></b><span id="msgT"></span></div><div id="bag"><span class="plab">ARTEFATOS E DICAS</span><div class="slots" id="bagS"></div></div></div>
   <div id="bars"><div class="hb grn"><i id="bEn"></i><span id="bEnT"></span></div><div class="hb"><i id="bXp"></i><span id="bXpT"></span></div><div class="hb red" id="bSo" hidden><i id="bSoI"></i><span id="bSoT"></span></div></div>
@@ -149,7 +149,19 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #toast{position:absolute;left:50%;top:58px;transform:translateX(-50%);max-width:92%;background:rgba(10,10,9,.88);border:1px solid var(--gold-soft);padding:5px 10px;font-size:10px;letter-spacing:.16em;font-weight:700;color:var(--gold-hi);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
 #toast.on{opacity:1}
 #mapCap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--gold);background:rgba(10,10,9,.75);border:1px solid var(--line);padding:4px 10px;white-space:nowrap;pointer-events:none}
-#rot{display:none;position:absolute;left:0;right:0;top:60%;text-align:center;color:var(--muted);font-size:13px;pointer-events:none}
+#rot{display:none;position:absolute;inset:0;z-index:30;background:rgba(8,8,7,.88);align-items:center;justify-content:center;padding:22px}
+#rot.off{display:none!important}
+.rc{width:100%;max-width:330px;background:#14120d;border:1px solid var(--gold);border-radius:6px;padding:28px 22px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.rc h2{font-family:var(--display);font-size:30px;line-height:1.1;margin:0;color:var(--gold-hi)}
+.rc p{margin:0;font-size:17px;line-height:1.4;color:#e9e4d8}
+.rc p.sm{font-size:14px;color:var(--muted)}
+.rc ol{margin:0;padding-left:22px;text-align:left;font-size:16px;line-height:1.45;color:#e9e4d8;display:flex;flex-direction:column;gap:6px}
+.rc .ph{color:var(--gold-hi);animation:phr 2.4s ease-in-out infinite}
+@keyframes phr{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rotSkip{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;padding:8px;cursor:pointer}
+#inst{position:fixed;inset:0;z-index:60;background:rgba(8,8,7,.92);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+#inst .rc{max-width:380px}
+@media (orientation:landscape){#inst .rc{max-width:560px;padding:16px 20px 14px;gap:8px}#inst .rc h2{font-size:24px}#inst .rc p,#inst .rc ol{font-size:14.5px}}
 #pad{position:absolute;left:14px;bottom:14px;width:138px;height:138px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
 #pad button{background:rgba(10,10,9,.62);border:1px solid var(--gold-soft);color:var(--gold-hi);border-radius:6px;font-size:15px;cursor:pointer;touch-action:none;padding:0}
 #pad button:active{background:rgba(201,168,76,.35)}
@@ -183,7 +195,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #cer .opts{width:100%;gap:8px}
 #cer .opt{padding:11px 13px;font-size:15px}
 .hb span{position:relative;display:block;font-size:9px;line-height:11px;letter-spacing:.08em;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;color:#fff}
-@media (orientation:portrait){#rot{display:block;top:55%}}
+@media (orientation:portrait){#rot{display:flex}}
 @media (orientation:landscape){
   #pl,#pr{position:absolute;top:0;bottom:0;background:#0e0d0b;display:flex;flex-direction:column;gap:6px}
   #pl{left:0;width:166px;padding:52px 8px 136px;border-right:1px solid var(--gold-soft)}
@@ -1931,6 +1943,23 @@ function route(){
   var h=(location.hash||"").replace("#","");if(h!=="mentor"&&h!=="jornada"&&h!=="desafio")h="game";show(h);
 }
 $("sheetX").onclick=function(){location.hash="jogo";};
+$("rotSkip").addEventListener("click",function(){$("rot").classList.add("off");});
+function instTip(){
+  var sa=false;try{sa=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches;}catch(e){}
+  var touch=("ontouchstart" in window)||(navigator.maxTouchPoints>0);
+  if(!HOSTED||sa||!touch||state.instOk)return;
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),w=el("div"),c=el("div","rc");w.id="inst";
+  c.appendChild(el("span","eyebrow","ANTES DE COMEÇAR"));
+  c.appendChild(el("h2","","Instale no celular"));
+  c.appendChild(el("p","","O jogo funciona melhor instalado: tela cheia, sem a barra do navegador."));
+  var ol=el("ol");
+  (ios?["No Safari, toque em Compartilhar (o quadrado com a seta).","Escolha Adicionar à Tela de Início.","Abra o jogo pelo ícone novo."]:["Toque nos três pontinhos do navegador.","Escolha Instalar app ou Adicionar à tela inicial.","Abra o jogo pelo ícone novo."]).forEach(function(t){ol.appendChild(el("li","",t));});
+  c.appendChild(ol);
+  c.appendChild(el("p","sm","Instale antes de jogar: o progresso feito no navegador não passa para o app."));
+  c.appendChild(btn("btn","Entendi",function(){state.instOk=true;save();w.parentNode.removeChild(w);}));
+  w.appendChild(c);document.body.appendChild(w);
+}
+instTip();
 window.addEventListener("hashchange",route);
 route();
 
