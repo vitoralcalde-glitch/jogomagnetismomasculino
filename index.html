@@ -208,6 +208,8 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .eqi{display:flex;flex-direction:column;gap:7px;width:100%;max-width:340px;text-align:left}
 .eqh{color:var(--gold);font-size:12px;letter-spacing:.16em}
 .eqit{display:flex;align-items:center;gap:9px;background:transparent;border:1px solid var(--line);border-radius:3px;padding:8px 10px;cursor:pointer;text-align:left}
+.eqit.rare{border-color:var(--gold-soft)}.eqit.rare b::before{content:"★ "}
+.eqit.lock{cursor:default;opacity:.55;border-style:dashed}
 .eqit.on{border-color:var(--gold);background:rgba(201,168,76,.1);cursor:default}
 .eqn{font-size:12px;color:var(--muted);margin:0;line-height:1.35}
 .eqi .linkbtn{align-self:flex-start}
@@ -1045,7 +1047,25 @@ var WEAR=[
  {k:"w_pulseira",s:"pul",n:"Pulseira de Couro",p:30,a:"p",v:1,ic:"band",c1:"#8a5630",c2:"#4a2c16"},
  {k:"a_po",s:"pul",n:"Relógio de Pulso",p:60,a:"po",v:3,ic:"watch",c1:"#C9A84C",c2:"#ece7dc"},
  {k:"w_lenco",s:"bol",n:"Lenço de Bolso",p:45,a:"ps",v:1,ic:"hanky",c1:"#ece7dc",c2:"#3a3630"},
- {k:"a_ps",s:"bol",n:"Cartão de Visita",p:60,a:"ps",v:3,ic:"card",c1:"#ece7dc",c2:"#C9A84C"}];
+ {k:"a_ps",s:"bol",n:"Cartão de Visita",p:60,a:"ps",v:3,ic:"card",c1:"#ece7dc",c2:"#C9A84C"},
+ /* raras: não se compram. Uma cai de cada Sombra derrotada */
+ {k:"r1",day:1,s:"tro",n:"Capa do Invisível",ic:"top",c1:"#7a8090",c2:"#C9A84C",t:["#7a8090","#a4abba","#C9A84C"]},
+ {k:"r2",day:2,s:"cab",n:"Chapéu do Desviado",ic:"hat",c1:"#34343c",c2:"#D2574A"},
+ {k:"r3",day:3,s:"pul",n:"Relógio Parado do Apressado",ic:"watch",c1:"#D2574A",c2:"#1c1913"},
+ {k:"r4",day:4,s:"bol",n:"Lenço do Sangue Frio",ic:"hanky",c1:"#7fc4e0",c2:"#3a3630"},
+ {k:"r5",day:5,s:"tro",n:"Colete da Muralha",ic:"top",c1:"#5d6b5a",c2:"#ece7dc",t:["#5d6b5a","#C9A84C","#ece7dc"]},
+ {k:"r6",day:6,s:"pes",n:"Sapato da Avenida",ic:"shoe",c1:"#b8443a",c2:"#C9A84C"},
+ {k:"r7",day:7,s:"per",n:"Calça do Homem que Você Era",ic:"pants",c1:"#6a2430",c2:"#C9A84C"},
+ /* coroação: só para quem derrubou as 7 e voltou no dia seguinte */
+ {k:"c_traje",crown:1,s:"tro",n:"Traje da Coroação",ic:"top",c1:"#C9A84C",c2:"#1c1913",t:["#C9A84C","#F1DA8A","#1c1913"]},
+ {k:"c_coroa",crown:1,s:"cab",n:"Coroa de Louros",ic:"crown",c1:"#F1DA8A",c2:"#C9A84C"}];
+function wearHas(it){
+  state.sa=state.sa||{};
+  if(it.day)return isDone(it.day);
+  if(it.crown)return isDone(7)&&crowned();
+  return !!state.sa[it.k];
+}
+function wearFrom(it){return it.day?"Rara · Sombra do Dia "+it.day:it.crown?"Coroação":"";}
 var WICON={
  hair:["..........","...xxxx...","..xxxxxx..","..xyyyyx..","..yyyyyy..","..yyyyyy..","...yyyy...","..........","..........",".........."],
  glass:["..........","..........",".xxxxxxxx.",".xyyxxyyx.",".xyyxxyyx.","..xx..xx..","..........","..........","..........",".........."],
@@ -1056,11 +1076,13 @@ var WICON={
  watch:["...xxxx...","...xxxx...","..xxxxxx..","..xyyyyx..","..xyyyyx..","..xyyyyx..","..xxxxxx..","...xxxx...","...xxxx...",".........."],
  band:["..........","..........","..xxxxxx..",".xyyyyyyx.",".xyyyyyyx.","..xxxxxx..","..........","..........","..........",".........."],
  card:["..........","..........",".xxxxxxxx.",".xyyyxxxx.",".xxxxxxxx.",".xyyyyyxx.",".xxxxxxxx.","..........","..........",".........."],
+ crown:["..........","..........",".x..xx..x.",".xx.xx.xx.",".xxxxxxxx.",".yyyyyyyy.",".xxxxxxxx.","..........","..........",".........."],
  hanky:["..........","...x..x...","..xxxxxx..","..xxxxxx..",".yyyyyyyy.",".y......y.",".y......y.",".yyyyyyyy.","..........",".........."]};
 function wearBy(k){for(var i=0;i<WEAR.length;i++)if(WEAR[i].k===k)return WEAR[i];return null;}
 function eqS(){
   state.sa=state.sa||{};
   if(!state.eq){state.eq={};WEAR.forEach(function(w){if(state.sa[w.k]&&!state.eq[w.s])state.eq[w.s]=w.k;});}
+  for(var sk in state.eq){var w0=wearBy(state.eq[sk]);if(!w0||!wearHas(w0))delete state.eq[sk];}
   return state.eq;
 }
 function eqCount(){var e=eqS(),n=0;SLOTS.forEach(function(sl){if(e[sl[0]])n++;});return n;}
@@ -1077,7 +1099,8 @@ function wearRows(rows,pal){
   w=wearBy(e.pes);if(w)pal.b=w.c1;
   w=wearBy(e.cab);
   if(w){
-    if(w.ic==="hat"){pal.H=w.c1;pal.K=w.c2;r[0]="...HHHHHH...";r[1]=".HKKKKKKKKH.";}
+    if(w.ic==="crown"){pal.H=w.c1;pal.K=w.c2;r[0]="...H.HH.H...";r[1]="...HKKKKH...";}
+    else if(w.ic==="hat"){pal.H=w.c1;pal.K=w.c2;r[0]="...HHHHHH...";r[1]=".HKKKKKKKKH.";}
     else if(w.ic==="glass"){pal.E=w.c1;r[3]="...EEEEEE...";}
     else{r[0]="....hhhh....";r[2]="...ssssss...";}
   }
@@ -1087,7 +1110,7 @@ function wearRows(rows,pal){
 }
 function wearWhy(it){
   state.sa=state.sa||{};
-  if(state.sa[it.k])return "Já é seu";
+  if(wearHas(it))return "Já é seu";
   if((state.co||0)<it.p)return "Faltam "+(it.p-(state.co||0))+" moedas";
   return "";
 }
@@ -1119,12 +1142,17 @@ function equipOpen(sel){
   w.appendChild(doll);
   var pn=el("div","eqi"),nome="";SLOTS.forEach(function(sl){if(sl[0]===sel)nome=sl[1];});
   pn.appendChild(el("b","eqh",nome.toUpperCase()));
-  var mine=WEAR.filter(function(x){return x.s===sel&&state.sa[x.k];});
+  var mine=WEAR.filter(function(x){return x.s===sel&&wearHas(x);}),lock=WEAR.filter(function(x){return x.s===sel&&!x.p&&!wearHas(x);});
   if(!mine.length)pn.appendChild(el("p","muted","Nada para vestir aqui ainda. Entre num prédio de toldo: as bancas vendem roupas e acessórios."));
   mine.forEach(function(it){
     var on=e[sel]===it.k,b=el("button","eqit"+(on?" on":""));b.type="button";
-    b.appendChild(wearIcon(it));var t=el("span");t.appendChild(el("b",null,it.n));t.appendChild(el("i",null,on?"Vestindo":"Toque para vestir"));b.appendChild(t);
+    if(!it.p)b.className+=" rare";
+    b.appendChild(wearIcon(it));var t=el("span");t.appendChild(el("b",null,it.n));t.appendChild(el("i",null,(it.p?"":wearFrom(it)+" · ")+(on?"Vestindo":"Toque para vestir")));b.appendChild(t);
     b.onclick=function(){if(on)return;e[sel]=it.k;save();sfx("pick");equipOpen(sel);};pn.appendChild(b);
+  });
+  lock.forEach(function(it){
+    var b=el("div","eqit lock");b.appendChild(slotIcon(it.ic));var t=el("span");t.appendChild(el("b",null,"Peça rara"));
+    t.appendChild(el("i",null,it.day?"Cai da Sombra do Dia "+it.day+". Não se compra.":"Só para quem chega à coroação."));b.appendChild(t);pn.appendChild(b);
   });
   if(e[sel])pn.appendChild(btn("linkbtn","Tirar",function(){delete e[sel];save();equipOpen(sel);}));
   pn.appendChild(el("p","eqn",eqCount()>=6?"Traje completo. Você ganha 1 moeda a mais em todo ganho.":"Complete os 6 espaços e ganhe 1 moeda a mais em todo ganho."));
@@ -1157,7 +1185,7 @@ function shopOpen(msg,tab){
   [["b","Balcão"],["r","Roupas e acessórios"]].forEach(function(t){var x=btn("shtab"+(shopTab===t[0]?" on":""),t[1],function(){shopOpen("",t[0]);});tabs.appendChild(x);});
   tabs.appendChild(btn("shtab","Meu equipamento",function(){equipOpen();}));
   c.appendChild(tabs);
-  c.appendChild(el("p","muted",msg||(shopTab==="b"?"Moeda se ganha vencendo Vacilos, derrubando Sombras e abrindo gavetas.":"Cada peça sobe um atributo para sempre e aparece no seu boneco.")));
+  c.appendChild(el("p","muted",msg||(shopTab==="b"?"Moeda se ganha vencendo Vacilos, derrubando Sombras e abrindo gavetas.":"Cada peça sobe um atributo para sempre e aparece no seu boneco. As raras não se vendem: caem das Sombras.")));
   var gr=el("div");gr.className="shopg"+(shopTab==="r"?" w5":"");
   if(shopTab==="b")SHOP.forEach(function(it){
     var why=shopWhy(it),b=el("button","opt");b.type="button";b.disabled=!!why;b.style.cssText="text-align:left;display:flex;flex-direction:column;gap:2px;opacity:"+(why?".55":"1");
@@ -1165,8 +1193,8 @@ function shopOpen(msg,tab){
     var sub=el("span",null,why||it.d);sub.style.cssText="font-size:13px;color:var(--muted)";b.appendChild(sub);
     b.onclick=function(){shopBuy(it);};gr.appendChild(b);
   });
-  else WEAR.forEach(function(it){
-    var why=wearWhy(it),own=!!state.sa[it.k],b=el("button","opt wopt"+(own?" own":""));b.type="button";b.disabled=!!why;
+  else WEAR.filter(function(x){return !!x.p;}).forEach(function(it){
+    var why=wearWhy(it),own=wearHas(it),b=el("button","opt wopt"+(own?" own":""));b.type="button";b.disabled=!!why;
     b.appendChild(wearIcon(it));var t=el("span");
     t.appendChild(el("b",null,it.n));t.appendChild(el("i",null,own?"Já é seu":"◉ "+it.p+" · +"+it.v+" "+pilarNome(it.a)));
     if(why&&!own)t.appendChild(el("i","no",why));
@@ -2367,6 +2395,7 @@ function renderDayCore(){
           gain(PK[d.pilar],g);state.xp+=xg;earn(20);
           state.skills[n]={uses:clean?2:0};
           info.kill=true;info.clean=clean;info.g=g;info.xp=xg;info.skill=d.skill;info.sl=skLevel(n);
+          WEAR.forEach(function(w){if(w.day===n){eqS()[w.s]=w.k;info.rare=w.n;}});
           if(clean&&n<7&&!state.cards["t"+n]){state.loot[n]=1;info.loot=true;}else if(clean)give("t"+n);
           if(new Date().getHours()<9)give("madrugador");
           if(txt.length>=600)give("cronista");
@@ -2576,9 +2605,11 @@ function finalCard(){
     var g0=el("a","btn ghost","Ver meu personagem");g0.href="#jornada";c.appendChild(g0);
     return c;
   }
+  if(!state.crEq&&isDone(7)){state.crEq=1;var e9=eqS();e9.tro="c_traje";e9.cab="c_coroa";save();}
   c.appendChild(el("h1","title gt","Magnético."));
   c.appendChild(el("p","lead",(state.nome||"Você")+", a cidade não te via. Agora ela abre espaço quando você chega."));
   if(state.attr){c.appendChild(el("span","step","DIA 1 X HOJE"));c.appendChild(attrBlock(true));}
+  if(isDone(7)){var tj=el("div","eqrow");tj.style.justifyContent="center";tj.appendChild(dollCv(48));tj.appendChild(el("p","p","Você recebeu o Traje da Coroação e a Coroa de Louros. Não se compram em banca nenhuma. Troque quando quiser em ROUPA."));c.appendChild(tj);}
   /* relatório final do guia */
   var rp=el("div","verdict ok");rp.style.textAlign="left";rp.appendChild(el("b",null,"RELATÓRIO FINAL · "+guia().nome.toUpperCase()));
   var rt=el("p",null,state.report||"Seu guia leu os sete relatos. Peça o relatório final: onde você mais evoluiu, qual Sombra ainda ronda e o próximo passo.");rt.style.whiteSpace="pre-wrap";rp.appendChild(rt);
@@ -2641,6 +2672,7 @@ function cerResult(n,before,found,info){
     Rr.appendChild(el("p","hint","Ele ainda está de pé. Dê outro golpe com outra situação."));
   }
   Rr.appendChild(el("p",null,info.txt));
+  if(info.rare)Rr.appendChild(el("p","eyebrow","PEÇA RARA · "+info.rare.toUpperCase()+" · JÁ ESTÁ NO SEU BONECO"));
   if(info.loot)Rr.appendChild(el("p","eyebrow","ELA DEIXOU ALGO NO CHÃO · PEGUE NO MAPA"));
   found.forEach(function(k){Rr.appendChild(el("p","eyebrow","CARTA CONQUISTADA · "+cardOf(k).nome.toUpperCase()));});
   var b=btn("btn",info.miss?"Tentar de novo":"Continuar",cerClose);Rr.appendChild(b);
