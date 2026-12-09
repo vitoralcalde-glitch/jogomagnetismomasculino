@@ -146,6 +146,14 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .lvn small{font-family:var(--body);font-size:11px;letter-spacing:.24em;color:var(--gold);display:block;margin-bottom:7px;font-weight:700}
 .xp{margin-left:auto;text-align:right;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .xp b{display:block;font-family:var(--display);font-size:20px;color:var(--text)}
+#frm{display:none;position:fixed;bottom:0;overflow-y:auto;top:0;left:0;right:0;min-height:100%;z-index:9999;background:#0b0a08;padding:26px 20px 40px;box-sizing:border-box;text-align:center;color:#E9E3D8}
+#frm.on{display:block}
+#frm .fb{max-width:420px;margin:0 auto;border:1px solid var(--gold-soft);background:#17150f;padding:24px 20px;border-radius:12px}
+#frm h2{font-family:Georgia,serif;font-size:24px;color:#e2bd62;margin:0 0 10px;font-weight:600}
+#frm p{font-size:15.5px;line-height:1.55;margin:0 0 14px}
+#frm a.go{display:block;background:linear-gradient(90deg,#a8842f,#e2bd62,#a8842f);color:#0d0d0d;text-decoration:none;font-weight:800;letter-spacing:2px;font-size:16px;padding:17px 12px;border-radius:10px;margin:18px 0 16px}
+#frm .sm{font-size:13px;color:#A39B8E;margin:0}
+#frm .url{display:block;color:#e2bd62;font-size:15px;margin-top:6px;-webkit-user-select:all;user-select:all;word-break:break-all}
 #stage{position:fixed;inset:0;z-index:1;background:#000;overflow:hidden}
 #world{position:absolute;left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;cursor:pointer}
 #toast{position:absolute;left:50%;top:112px;z-index:4;transform:translateX(-50%);max-width:92%;background:rgba(10,10,9,.88);border:1px solid var(--gold-soft);padding:5px 10px;font-size:10px;letter-spacing:.16em;font-weight:700;color:var(--gold-hi);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
@@ -2969,5 +2977,7 @@ route();
 })();
 })();
 </script>
+<div id="frm"><div class="fb"><h2>Abra o jogo em tela cheia</h2><p>Você abriu o jogo por dentro da área de membros, e aqui a tela fica cortada.</p><p>Toque no botão para abrir do jeito certo. O acesso é o mesmo: o e-mail da sua compra.</p><a class="go" id="frmGo" href="https://jogomagnetismomasculino.netlify.app/" target="_blank" rel="noopener">ABRIR O JOGO</a><p class="sm">Se o botão não abrir, copie e cole no navegador:<span class="url">jogomagnetismomasculino.netlify.app</span></p></div></div>
+<script>(function(){var f=false;try{f=window.self!==window.top;}catch(e){f=true;}if(!f)return;window.__framed=true;var el=document.getElementById("frm");el.className="on";try{document.getElementById("frmGo").href=location.origin+"/";}catch(e){}})();</script>
 </body>
 </html>
