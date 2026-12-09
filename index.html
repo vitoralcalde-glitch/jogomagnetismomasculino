@@ -510,6 +510,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
       <label><input type="checkbox" id="testMode"> Liberar o próximo território na hora, sem esperar até amanhã</label>
       <button class="linkbtn" id="tutBtn" type="button">Rever o tutorial do jogo</button>
       <button class="linkbtn" id="resetBtn" type="button">Apagar tudo e criar o personagem de novo</button>
+      <button class="linkbtn" id="outBtn" type="button">Sair da conta neste aparelho</button>
     </div>
   </div></section>
 </main></div>
@@ -658,8 +659,33 @@ function syncNow(keep){
   if(!HOSTED||!state.email||!state.codeOk||!state.pacto||!state.dev)return;
   var cp={};for(var k in state)if(k!=="code"&&k!=="codeOk"&&k!=="dev"&&k!=="instOk")cp[k]=state[k];
   var body=JSON.stringify({email:state.email,device:state.dev,state:cp});if(body===syncLast)return;syncLast=body;
-  try{fetch("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:body,keepalive:!!keep&&body.length<60000}).catch(function(){syncLast="";});}catch(e){syncLast="";}
+  try{fetch("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:body,keepalive:!!keep&&body.length<60000}).then(function(r){if(r&&(r.status===401||r.status===403)){syncLast="";accessCheck(true);}}).catch(function(){syncLast="";});}catch(e){syncLast="";}
 }
+var chkAt=0,chkBusy=false;
+function kickOut(msg,wipe){
+  var dv=state.dev,io=state.instOk,em=state.email;
+  if(wipe){state=fresh();state.dev=dv;state.instOk=io;}else{state.email=em;}
+  state.codeOk=false;state.code="";
+  try{sessionStorage.setItem("d7kick",msg);}catch(e){}
+  save();try{history.replaceState(null,"",location.pathname);}catch(e){}
+  location.reload();
+}
+function accessCheck(force){
+  if(typeof HOSTED==="undefined"||!HOSTED||!state.codeOk||!state.email||!state.dev||chkBusy)return;
+  if(!force&&Date.now()-chkAt<240000)return;
+  chkAt=Date.now();chkBusy=true;
+  try{fetch("/api/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:state.email,device:state.dev})}).then(function(r){
+    if(r.status!==401&&r.status!==403){chkBusy=false;return;}
+    return r.json().catch(function(){return {};}).then(function(j){
+      chkBusy=false;
+      if(j.error==="revoked"||j.error==="not_found")kickOut("O acesso deste e-mail foi cancelado.",true);
+      else if(j.error==="auth")kickOut("Este aparelho foi desconectado. Entre de novo com o e-mail da compra.",false);
+    });
+  }).catch(function(){chkBusy=false;});}catch(e){chkBusy=false;}
+}
+setInterval(function(){if(!document.hidden)accessCheck(false);},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)accessCheck(false);});
+window.addEventListener("pageshow",function(){accessCheck(true);});
 function syncSoon(){if(typeof HOSTED==="undefined"||!HOSTED||syncT)return;syncT=setTimeout(function(){syncT=null;syncNow(false);},20000);}
 document.addEventListener("visibilitychange",function(){if(document.hidden)syncNow(true);});
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -2293,6 +2319,7 @@ function renderRito(){
     var lc=el("label","step","E-MAIL DA COMPRA");lc.htmlFor="code";c.appendChild(lc);
     var ic=el("input");ic.id="code";ic.type="email";ic.inputMode="email";ic.maxLength=160;ic.autocomplete="email";ic.autocapitalize="off";ic.spellcheck=false;if(state.email)ic.value=state.email;c.appendChild(ic);
     var ec=el("p","err");ec.hidden=true;c.appendChild(ec);
+    try{var km=sessionStorage.getItem("d7kick");if(km){ec.textContent=km;ec.hidden=false;sessionStorage.removeItem("d7kick");}}catch(e){}
     var bc2=btn("btn","Entrar",function(){
       var v=ic.value.trim(),isMail=v.indexOf("@")>0;if(!v)return;bc2.disabled=true;ec.hidden=true;
       if(!state.dev)state.dev="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);
@@ -2301,6 +2328,7 @@ function renderRito(){
         return r.json().catch(function(){return {};}).then(function(j){
           if(r.ok){
             var dev=state.dev,pr=j.progress&&j.progress.state;
+            if(isMail&&state.email&&state.email!==v.toLowerCase()){var io9=state.instOk;state=fresh();state.dev=dev;state.instOk=io9;}
             if(pr&&pr.pacto&&!state.pacto){state=fresh();for(var k9 in pr)state[k9]=pr[k9];state.dev=dev;}
             if(isMail){state.email=v.toLowerCase();state.code="";}else state.code=v;
             state.codeOk=true;save();
@@ -2894,7 +2922,7 @@ function renderRows(){
     b.onclick=function(){warp(d.n);location.hash="jogo";show("game");};
     box.appendChild(b);
   });
-  $("testMode").parentNode.style.display=(HOSTED&&!state.code)?"none":"";$("testEy").textContent=(HOSTED&&!state.code)?"SOM":"SOM E TESTE";$("testMode").checked=!!state.test;$("sndOn").checked=!state.mute;$("musOn").checked=state.music!==false;
+  $("testMode").parentNode.style.display=(HOSTED&&!state.code)?"none":"";$("testEy").textContent=(HOSTED&&!state.code)?"SOM":"SOM E TESTE";$("outBtn").style.display=HOSTED?"":"none";$("testMode").checked=!!state.test;$("sndOn").checked=!state.mute;$("musOn").checked=state.music!==false;
 }
 $("sndOn").onchange=function(){state.mute=!this.checked;save();if(!state.mute)ac();musSync();};
 $("musOn").onchange=function(){state.music=this.checked;save();ac();musSync();};
@@ -2905,6 +2933,19 @@ $("resetBtn").onclick=function(){
   if(!armed){armed=true;this.textContent="Toque de novo para confirmar. Isso apaga personagem, relatos e conversa.";return;}
   armed=false;this.textContent="Apagar tudo e criar o personagem de novo";
   var t=state.test,cd=state.code,co=state.codeOk,em=state.email,dv=state.dev,io=state.instOk;state=fresh();state.test=t;state.code=cd;state.codeOk=co;state.email=em;state.dev=dv;state.instOk=io;regenWorld();rito={step:0,score:{aguia:0,lobo:0,leao:0}};save();route();
+};
+var outArm=false;
+$("outBtn").onclick=function(){
+  var b=this,lbl="Sair da conta neste aparelho";
+  if(!outArm){outArm=true;b.textContent=state.email?"Toque de novo para sair. Seu progresso fica salvo no seu e-mail.":"Toque de novo para sair. O personagem de teste deste aparelho será apagado.";setTimeout(function(){if(outArm){outArm=false;b.textContent=lbl;}},6000);return;}
+  outArm=false;
+  var done=function(){kickOut("",true);};
+  if(!HOSTED||!state.email||!state.dev||!state.pacto){done();return;}
+  b.disabled=true;b.textContent="Salvando seu progresso...";
+  var cp={};for(var k in state)if(k!=="code"&&k!=="codeOk"&&k!=="dev"&&k!=="instOk")cp[k]=state[k];
+  fetch("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:state.email,device:state.dev,state:cp})}).then(function(r){
+    if(r.ok||r.status===401||r.status===403)done();else throw 0;
+  }).catch(function(){b.disabled=false;b.textContent="Sem conexão. Não deu para salvar seu progresso, tente sair de novo.";});
 };
 
 /* ---------- navegação ---------- */

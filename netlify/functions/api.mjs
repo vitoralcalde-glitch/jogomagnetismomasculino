@@ -261,6 +261,11 @@ export default async (req, context) => {
     if (url.pathname === "/api/mural" && tooMany("m:" + ip, 40)) return json({ error: "rate_limited" }, 429);
     if ((url.pathname === "/api/login" || (url.pathname === "/api/ai" && body.check)) && tooMany("l:" + ip, 20)) return json({ error: "rate_limited" }, 429);
     if (url.pathname === "/api/admin" && tooMany("a:" + ip, 30)) return json({ error: "rate_limited" }, 429);
+    if (url.pathname === "/api/check") {
+      if (tooMany("c:" + ip, 60)) return json({ error: "rate_limited" }, 429);
+      const a = await access(body, false);
+      return a.ok ? json({ ok: true }) : json({ error: a.error }, a.status);
+    }
     if (url.pathname === "/api/login") return await login(body);
     if (url.pathname === "/api/save") return await saveProgress(body);
     if (url.pathname === "/api/admin") return await admin(body);
