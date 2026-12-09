@@ -213,6 +213,12 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .eqit.on{border-color:var(--gold);background:rgba(201,168,76,.1);cursor:default}
 .eqn{font-size:12px;color:var(--muted);margin:0;line-height:1.35}
 .eqi .linkbtn{align-self:flex-start}
+.mbig{margin:2px 0;font-size:15px;color:var(--text,#ece7dc)}.mbig b{font-family:var(--display);font-size:30px;color:var(--gold-hi);margin-right:6px}
+.mrows{display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;font-size:13.5px;color:var(--muted)}
+.mrow b{color:#d8d2c5;font-weight:700}.mrow em{grid-column:1/-1;height:4px;background:#1d1b17;border-radius:2px;overflow:hidden;display:block}
+.mrow i{display:block;height:100%;background:#5a5346}.mrow.me span{color:var(--gold-hi)}.mrow.me i{background:var(--gold)}
+.mlast{display:flex;flex-wrap:wrap;gap:6px}.mlast span{font-size:12px;border:1px solid var(--gold-soft);border-radius:30px;padding:5px 10px;color:var(--gold-hi)}
 .eqrow{display:flex;align-items:center;gap:12px;text-align:left}.eqrow p{margin:0}
 @media (orientation:landscape){
   .shopg.w5{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;gap:6px}
@@ -480,6 +486,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
       <div class="secs" id="secs"></div>
     </div>
     <div class="card" id="tips"></div>
+    <div class="card" id="muralC" hidden></div>
     <div class="col" style="gap:8px"><span class="eyebrow">DIÁRIO DE BATALHAS</span><div class="rows" id="rows"></div></div>
     <div class="test">
       <span class="eyebrow">SOM E TESTE</span>
@@ -1119,6 +1126,35 @@ function wearBuy(it){
   save();renderHead();sfx("pick");shopOpen(it.n.toUpperCase()+" · COMPRADO E VESTIDO","r");
 }
 function dollCv(px){var c=document.createElement("canvas");c.width=12;c.height=16;c.getContext("2d").drawImage(PLs()[0],0,0);c.className="dollcv";c.style.width=px+"px";c.style.height=Math.round(px*16/12)+"px";return c;}
+/* mural da cidade: números de todos os jogadores, sem nome nem e-mail */
+var muralD=null,muralAt=0;
+function renderMural(){
+  var b=$("muralC");if(!b)return;var m=muralD;
+  if(!m||!m.ok||m.total==null){b.hidden=true;return;}
+  b.hidden=false;b.textContent="";
+  b.appendChild(el("span","eyebrow","MURAL DA CIDADE"));
+  if(!m.on)b.appendChild(el("p","muted","Prévia: por enquanto só você vê. Abre para todos quando a cidade encher."));
+  var h=el("p","mbig");h.appendChild(el("b",null,String(m.total)));h.appendChild(document.createTextNode(m.total===1?" homem entrou na cidade":" homens entraram na cidade"));b.appendChild(h);
+  var w=el("div","mrows");
+  for(var i=0;i<7;i++){
+    var r=el("div","mrow"+(isDone(i+1)?" me":""));r.appendChild(el("span",null,DAYS[i].sombra));r.appendChild(el("b",null,String(m.d[i]||0)));
+    var t=el("i");t.style.width=Math.max(2,Math.round((m.d[i]||0)/Math.max(1,m.total)*100))+"%";var tr=el("em");tr.appendChild(t);r.appendChild(tr);w.appendChild(r);
+  }
+  b.appendChild(w);
+  b.appendChild(el("p","muted","Quantos já derrubaram cada Sombra. As que você venceu estão em dourado."));
+  var f=el("p","mbig");f.appendChild(el("b",null,String(m.fim||0)));f.appendChild(document.createTextNode((m.fim===1?" chegou":" chegaram")+" ao fim das sete"));b.appendChild(f);
+  if(m.last&&m.last.length){
+    var l=el("div","mlast");m.last.forEach(function(x){var nm=(ARQ[x.arq]||{}).nome||"";l.appendChild(el("span",null,"Nº "+("000"+x.num).slice(-4)+(nm?" · "+nm.replace(/^(A|O) /,""):"")));});
+    b.appendChild(el("span","step","ÚLTIMOS A CHEGAR"));b.appendChild(l);
+  }
+}
+function loadMural(){
+  renderMural();
+  if(typeof HOSTED==="undefined"||!HOSTED||!state.pacto||Date.now()-muralAt<300000)return;
+  if(!(state.email&&state.dev)&&!state.code)return;
+  muralAt=Date.now();
+  try{fetch("/api/mural",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:state.email,device:state.dev,code:state.code})}).then(function(r){return r.json();}).then(function(j){muralD=j;renderMural();}).catch(function(){});}catch(e){}
+}
 function renderEquipC(){
   var b=$("equipC");if(!b)return;b.textContent="";if(!state.pacto)return;
   b.appendChild(el("span","eyebrow","EQUIPAMENTO · "+eqCount()+" DE 6"));
@@ -2781,7 +2817,7 @@ $("chatSend").onclick=send;
 /* ---------- personagem ---------- */
 function renderRows(){
   if(!state.pacto)return;
-  renderStatus();renderExtras();renderEquipC();
+  renderStatus();renderExtras();renderEquipC();loadMural();
   var id=$("idCard");id.textContent="";
   id.appendChild(avatar(180));
   id.appendChild(el("span","eyebrow",numStr()+" · CLASSE "+guia().nome.replace(/^(A|O) /,"").toUpperCase()));

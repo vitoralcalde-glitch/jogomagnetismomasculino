@@ -1,7 +1,7 @@
 // Servidor do jogo: acesso por e-mail da compra (Kiwify), IA, progresso salvo e administração.
 // Segredos ficam só em variáveis de ambiente do Netlify, nunca no site.
 import { getStore } from "@netlify/blobs";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, createHash, timingSafeEqual } from "node:crypto";
 
 const MAX_DEVICES = 3;
 const json = (obj, status = 200) =>
@@ -73,12 +73,50 @@ async function login(body) {
   return json({ ok: true, progress: saved });
 }
 
+// ---------- mural da cidade: só números e "Nº · arquétipo", nunca nome ou e-mail ----------
+const MURAL_MIN = parseInt(process.env.MURAL_MIN || "50", 10);
+const mural = () => getStore({ name: "mural", consistency: "strong" });
+const hashOf = (email) => createHash("sha256").update("7s:" + email).digest("hex").slice(0, 16);
+function muralEntry(state) {
+  if (!state || !state.pacto) return null;
+  const days = state.days && typeof state.days === "object" ? state.days : {};
+  let n = 0; for (let i = 1; i <= 7; i++) if (days[i] && days[i].status === "ok") n++;
+  const f = n === 7 && days[7] && /^\d{4}-\d{2}-\d{2}$/.test(String(days[7].at || "")) ? String(days[7].at) : "";
+  const num = Math.max(0, Math.min(9999, parseInt(state.num, 10) || 0));
+  const arq = ["aguia", "lobo", "leao"].includes(state.arq) ? state.arq : "";
+  return { n, f, num, arq };
+}
+function muralView(all, min, peek) {
+  const list = Object.values((all && all.p) || {});
+  const total = list.length, on = total >= min;
+  if (!on && !peek) return { ok: true, on: false };
+  const d = [0, 0, 0, 0, 0, 0, 0];
+  for (const e of list) for (let i = 0; i < Math.min(7, e.n || 0); i++) d[i]++;
+  const fim = list.filter((e) => e.f).sort((a, b) => (a.f < b.f ? 1 : a.f > b.f ? -1 : 0));
+  return { ok: true, on, total, d, fim: fim.length, last: fim.slice(0, 6).map((e) => ({ num: e.num, arq: e.arq })) };
+}
+async function muralTouch(email, state) {
+  try {
+    const e = muralEntry(state); if (!e) return;
+    const st = mural(), all = (await st.get("all", { type: "json" })) || { p: {} }, k = hashOf(email), cur = all.p[k];
+    if (cur && cur.n === e.n && cur.f === e.f && cur.num === e.num && cur.arq === e.arq) return;
+    all.p[k] = e; await st.setJSON("all", all);
+  } catch (err) {}
+}
+async function muralGet(body) {
+  const a = await access(body, false);
+  if (!a.ok) return json({ error: a.error }, a.status);
+  const all = (await mural().get("all", { type: "json" })) || { p: {} };
+  return json(muralView(all, MURAL_MIN, !!a.admin));
+}
+
 async function saveProgress(body) {
   const a = await access(body, false);
   if (!a.ok) return json({ error: a.error }, a.status);
   if (!a.email) return json({ ok: true, skipped: true });
   if (!body.state || typeof body.state !== "object" || JSON.stringify(body.state).length > 300000) return json({ error: "bad_state" }, 400);
   await progress().setJSON(keyOf(a.email), { at: Date.now(), state: body.state });
+  await muralTouch(a.email, body.state);
   return json({ ok: true });
 }
 
@@ -212,6 +250,7 @@ export default async (req, context) => {
     if (url.pathname === "/api/login") return await login(body);
     if (url.pathname === "/api/save") return await saveProgress(body);
     if (url.pathname === "/api/admin") return await admin(body);
+    if (url.pathname === "/api/mural") return await muralGet(body);
     if (url.pathname === "/api/ai") return body.check ? await login(body) : await ai(body, req, context);
     return json({ error: "not_found" }, 404);
   } catch (e) {
@@ -219,4 +258,4 @@ export default async (req, context) => {
   }
 };
 
-export const config = { path: ["/api/ai", "/api/login", "/api/save", "/api/kiwify", "/api/admin"] };
+export const config = { path: ["/api/ai", "/api/login", "/api/save", "/api/kiwify", "/api/admin", "/api/mural"] };
