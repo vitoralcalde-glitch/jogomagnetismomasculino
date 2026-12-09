@@ -303,6 +303,18 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   #cer .rank{font-size:20px}
   .cardbig{padding:16px 18px;gap:8px}
   .cardbig .wax{width:60px;height:60px;font-size:26px}
+  /* cartões de dica, artefato e carta: tudo na tela deitada, sem rolar, botão ao lado */
+  #cer.big{flex-direction:row;align-items:center;justify-content:center;gap:16px;padding:10px 14px}
+  #cer.big::before,#cer.big::after{display:none}
+  #cer.big .cardbig{max-width:min(500px,60vw);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow-y:auto;padding:16px 22px;gap:9px}
+  #cer.big .cardbig .wax{width:54px;height:54px;font-size:24px;box-shadow:0 0 0 4px rgba(201,168,76,.12)}
+  #cer.big .cardbig h2{font-size:26px;line-height:1.15}
+  #cer.big .cardbig .lead{font-size:17px;line-height:1.4}
+  #cer.big .cardbig .eyebrow{font-size:11px}
+  #cer.big .cardbig .pimg{max-width:84px}
+  #cer.big>.btn{width:auto;flex:0 0 auto;padding:14px 22px}
+  #cer.big .tiprow{flex-direction:column;width:auto;flex:0 0 auto;gap:8px}
+  #cer.big .tiprow .btn{width:auto;padding:11px 20px}
   .orb{width:140px;height:140px}
 }
 
@@ -2088,7 +2100,7 @@ function startBreath(){
 }
 function tipsCard(i){
   var ks=Object.keys(state.notes),n=ks.length;if(!n)return;i=(i+n)%n;
-  var c=$("cer");c.textContent="";c.hidden=false;
+  var c=$("cer");c.textContent="";c.className="big";c.hidden=false;
   var w=el("div","cardbig");
   w.appendChild(el("span","eyebrow","DICAS ENCONTRADAS · "+(i+1)+" DE "+n));w.appendChild(el("div","wax","✎"));
   w.appendChild(el("p","lead","“"+TIPS[NOTES[ks[i]].tip]+"”"));
@@ -2100,7 +2112,7 @@ function tipsCard(i){
 }
 function bigCard(eyebrow,sym,nome,frase,extra){
   if(extra)sfx("pick");
-  var c=$("cer");c.textContent="";c.hidden=false;
+  var c=$("cer");c.textContent="";c.className="big";c.hidden=false;
   var w=el("div","cardbig");
   w.appendChild(el("span","eyebrow",eyebrow));w.appendChild(el("div","wax",sym));
   w.appendChild(el("h2","gt",nome));w.appendChild(el("p","lead",frase));
