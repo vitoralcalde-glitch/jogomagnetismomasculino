@@ -504,7 +504,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
     <div class="card" id="muralC" hidden></div>
     <div class="col" style="gap:8px"><span class="eyebrow">DIÁRIO DE BATALHAS</span><div class="rows" id="rows"></div></div>
     <div class="test">
-      <span class="eyebrow">SOM E TESTE</span>
+      <span class="eyebrow" id="testEy">SOM</span>
       <label><input type="checkbox" id="sndOn"> Efeitos sonoros</label>
       <label><input type="checkbox" id="musOn"> Música de fundo</label>
       <label><input type="checkbox" id="testMode"> Liberar o próximo território na hora, sem esperar até amanhã</label>
@@ -2894,7 +2894,7 @@ function renderRows(){
     b.onclick=function(){warp(d.n);location.hash="jogo";show("game");};
     box.appendChild(b);
   });
-  $("testMode").parentNode.style.display=(HOSTED&&!state.code)?"none":"";$("testMode").checked=!!state.test;$("sndOn").checked=!state.mute;$("musOn").checked=state.music!==false;
+  $("testMode").parentNode.style.display=(HOSTED&&!state.code)?"none":"";$("testEy").textContent=(HOSTED&&!state.code)?"SOM":"SOM E TESTE";$("testMode").checked=!!state.test;$("sndOn").checked=!state.mute;$("musOn").checked=state.music!==false;
 }
 $("sndOn").onchange=function(){state.mute=!this.checked;save();if(!state.mute)ac();musSync();};
 $("musOn").onchange=function(){state.music=this.checked;save();ac();musSync();};
