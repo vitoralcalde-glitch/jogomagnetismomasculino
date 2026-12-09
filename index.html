@@ -183,6 +183,46 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media (prefers-reduced-motion:reduce){#bt *{animation-duration:.01s!important;animation-delay:0s!important}}
 .shopg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:620px}
 @media (orientation:landscape){.shopg{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}}
+.wic{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.dollcv{image-rendering:pixelated;flex:none}
+#cer.eqc{gap:10px;padding:14px 14px 20px;justify-content:flex-start}
+#cer.eqc::before,#cer.eqc::after{display:none}
+.eqtop{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:760px}
+.eqtop .eyebrow{margin:0}.eqtop .btn{width:auto;padding:9px 18px;flex:none}
+.shtabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%;max-width:760px}
+.shtab{background:transparent;border:1px solid var(--line);border-radius:3px;color:var(--muted);padding:8px 12px;font-size:13px;cursor:pointer}
+.shtab.on{border-color:var(--gold);color:var(--gold-hi);background:rgba(201,168,76,.1)}
+.wopt{display:flex!important;align-items:center;gap:9px;text-align:left;padding:8px 10px!important}
+.wopt span,.eqit span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.wopt b,.eqit b{color:var(--gold-hi);font-size:13.5px;line-height:1.2;font-weight:600}
+.wopt i,.eqit i{font-style:normal;font-size:11.5px;color:var(--muted);line-height:1.25}
+.wopt i.no{color:#c98a80}.wopt:disabled{opacity:.6}.wopt.own{opacity:.75;border-color:var(--gold-soft)}
+.eqw{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:760px}
+.doll{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(4,64px);gap:5px;flex:none}
+.dslot{background:#191714;border:1px solid #2e2a22;box-shadow:inset 0 0 0 1px #0a0a09;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;cursor:pointer;color:var(--muted)}
+.dslot small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+.dslot.has{border-color:var(--gold-soft);background:radial-gradient(circle,rgba(201,168,76,.2),#191714 75%)}
+.dslot.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.d_cab{grid-area:1/2}.d_pul{grid-area:2/1}.d_tro{grid-area:2/2}.d_bol{grid-area:2/3}.d_per{grid-area:3/2}.d_pes{grid-area:4/2}
+.dmid{grid-area:3/3/5/4;display:grid;place-items:center}
+.eqi{display:flex;flex-direction:column;gap:7px;width:100%;max-width:340px;text-align:left}
+.eqh{color:var(--gold);font-size:12px;letter-spacing:.16em}
+.eqit{display:flex;align-items:center;gap:9px;background:transparent;border:1px solid var(--line);border-radius:3px;padding:8px 10px;cursor:pointer;text-align:left}
+.eqit.on{border-color:var(--gold);background:rgba(201,168,76,.1);cursor:default}
+.eqn{font-size:12px;color:var(--muted);margin:0;line-height:1.35}
+.eqi .linkbtn{align-self:flex-start}
+.eqrow{display:flex;align-items:center;gap:12px;text-align:left}.eqrow p{margin:0}
+@media (orientation:landscape){
+  .shopg.w5{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;gap:6px}
+  .eqw{flex-direction:row;align-items:flex-start;justify-content:center;gap:22px}
+}
+@media (orientation:landscape) and (max-height:430px){
+  #cer.eqc{padding:8px 12px 12px;gap:6px}
+  .doll{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(4,54px);gap:4px}
+  .wic{width:24px;height:24px}.dslot .wic{width:26px;height:26px}
+  .wopt{padding:6px 7px!important;gap:6px}.wopt b{font-size:12px}.wopt i{font-size:10.5px}
+  #cer.eqc .muted{font-size:12.5px;margin:0}
+}
 .tiprow{display:flex;gap:8px;width:100%;max-width:440px}.tiprow .btn{flex:1;width:auto;padding-left:6px;padding-right:6px}
 .rc{width:100%;max-width:330px;background:#14120d;border:1px solid var(--gold);border-radius:6px;padding:28px 22px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .rc h2{font-family:var(--display);font-size:30px;line-height:1.1;margin:0;color:var(--gold-hi)}
@@ -216,7 +256,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #pl{display:none}
 #pr{position:absolute;left:8px;right:8px;top:59%}
 #bag{display:none}
-#bars{position:absolute;top:58px;left:8px;width:150px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
+#bars{position:absolute;top:68px;left:8px;width:150px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
 .hb{position:relative;height:13px;background:#0a0a09;border:1px solid #2e2a22}
 .hb[hidden]{display:none}
 .hb i{position:absolute;left:0;top:0;bottom:0;background:var(--gold-soft);transition:width .6s}
@@ -423,6 +463,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
 </style>
   <section class="view" id="v-jornada" hidden><div class="wrap">
     <div class="card gold center" id="idCard"></div>
+    <div class="card" id="equipC"></div>
     <div id="status"></div>
     <div id="extras" class="col"></div>
     <div class="card" id="aval"></div>
@@ -981,18 +1022,117 @@ function subExit(){
   inSay("GRADE TRANCADA","Esse túnel leva a outro bairro, mas a grade só abre quando o muro lá em cima cair.");
 }
 /* ---------- moedas e a banca ---------- */
-function earn(n){state.co=(state.co||0)+n;}
+function earn(n){state.co=(state.co||0)+n+(eqCount()>=6?1:0);}
 var SHOP=[
  {k:"cafe",n:"Café forte",d:"+40 de energia",p:12},
  {k:"pf",n:"Prato feito",d:"Energia cheia",p:25},
- {k:"pag",n:"Página avulsa",d:"Uma dica que você ainda não tem",p:15},
- {k:"a_p",n:"Sapato Engraxado",d:"+3 de Presença",p:60,a:"p"},
- {k:"a_po",n:"Relógio de Pulso",d:"+3 de Postura",p:60,a:"po"},
- {k:"a_ps",n:"Cartão de Visita",d:"+3 de Posicionamento",p:60,a:"ps"}];
+ {k:"pag",n:"Página avulsa",d:"Uma dica que você ainda não tem",p:15}];
+/* ---------- equipamento: o que o jogador veste ---------- */
+var SLOTS=[["cab","Cabeça"],["tro","Tronco"],["per","Pernas"],["pes","Pés"],["pul","Pulso"],["bol","Bolso"]];
+var WEAR=[
+ {k:"w_corte",s:"cab",n:"Corte na Régua",p:30,a:"p",v:1,ic:"hair",c1:"#1c1714",c2:"#d3a680"},
+ {k:"w_oculos",s:"cab",n:"Óculos Escuros",p:45,a:"po",v:1,ic:"glass",c1:"#0b0b0d",c2:"#4a4a58"},
+ {k:"w_chapeu",s:"cab",n:"Chapéu Panamá",p:80,a:"ps",v:2,ic:"hat",c1:"#e6dcc0",c2:"#2a2420"},
+ {k:"w_camisa",s:"tro",n:"Camisa Branca",p:40,a:"p",v:1,ic:"top",c1:"#e9e4d8",c2:"#cfc8b8",t:["#e9e4d8","#d2ccbd","#e9e4d8"]},
+ {k:"w_jaqueta",s:"tro",n:"Jaqueta de Couro",p:90,a:"po",v:2,ic:"top",c1:"#4a2f1a",c2:"#1b1a18",t:["#4a2f1a","#6a4628","#1b1a18"]},
+ {k:"w_blazer",s:"tro",n:"Blazer Marinho",p:120,a:"ps",v:2,ic:"top",c1:"#24386a",c2:"#ece7dc",t:["#24386a","#33508c","#ece7dc"]},
+ {k:"w_terno",s:"tro",n:"Terno Grafite",p:200,a:"ps",v:2,ic:"top",c1:"#3c3f48",c2:"#b8443a",t:["#3c3f48","#555964","#ece7dc"],tie:1},
+ {k:"w_jeans",s:"per",n:"Jeans Escuro",p:35,a:"po",v:1,ic:"pants",c1:"#2a4170",c2:"#1a2742"},
+ {k:"w_alfa",s:"per",n:"Calça de Alfaiataria",p:90,a:"p",v:2,ic:"pants",c1:"#5c5c66",c2:"#3c3c44"},
+ {k:"w_tenis",s:"pes",n:"Tênis Branco",p:40,a:"po",v:1,ic:"shoe",c1:"#e6e2d8",c2:"#9a958a"},
+ {k:"a_p",s:"pes",n:"Sapato Engraxado",p:60,a:"p",v:3,ic:"shoe",c1:"#7a4620",c2:"#c98a4c"},
+ {k:"w_pulseira",s:"pul",n:"Pulseira de Couro",p:30,a:"p",v:1,ic:"band",c1:"#8a5630",c2:"#4a2c16"},
+ {k:"a_po",s:"pul",n:"Relógio de Pulso",p:60,a:"po",v:3,ic:"watch",c1:"#C9A84C",c2:"#ece7dc"},
+ {k:"w_lenco",s:"bol",n:"Lenço de Bolso",p:45,a:"ps",v:1,ic:"hanky",c1:"#ece7dc",c2:"#3a3630"},
+ {k:"a_ps",s:"bol",n:"Cartão de Visita",p:60,a:"ps",v:3,ic:"card",c1:"#ece7dc",c2:"#C9A84C"}];
+var WICON={
+ hair:["..........","...xxxx...","..xxxxxx..","..xyyyyx..","..yyyyyy..","..yyyyyy..","...yyyy...","..........","..........",".........."],
+ glass:["..........","..........",".xxxxxxxx.",".xyyxxyyx.",".xyyxxyyx.","..xx..xx..","..........","..........","..........",".........."],
+ hat:["..........","...xxxx...","..xxxxxx..","..xxxxxx..","..yyyyyy..","xxxxxxxxxx","..........","..........","..........",".........."],
+ top:[".xx.yy.xx.","xxxxyyxxxx","xxxxyyxxxx","xxxxxxxxxx","x.xxxxxx.x","x.xxxxxx.x","..xxxxxx..","..xxxxxx..","..xxxxxx..",".........."],
+ pants:["..yyyyyy..","..xxxxxx..","..xxxxxx..","..xx..xx..","..xx..xx..","..xx..xx..","..xx..xx..","..xx..xx..","..........",".........."],
+ shoe:["..........","..........","..xx......","..xxx.....","..xxxxx...","..xxxxxxx.","..xxxxxxx.","..yyyyyyy.","..........",".........."],
+ watch:["...xxxx...","...xxxx...","..xxxxxx..","..xyyyyx..","..xyyyyx..","..xyyyyx..","..xxxxxx..","...xxxx...","...xxxx...",".........."],
+ band:["..........","..........","..xxxxxx..",".xyyyyyyx.",".xyyyyyyx.","..xxxxxx..","..........","..........","..........",".........."],
+ card:["..........","..........",".xxxxxxxx.",".xyyyxxxx.",".xxxxxxxx.",".xyyyyyxx.",".xxxxxxxx.","..........","..........",".........."],
+ hanky:["..........","...x..x...","..xxxxxx..","..xxxxxx..",".yyyyyyyy.",".y......y.",".y......y.",".yyyyyyyy.","..........",".........."]};
+function wearBy(k){for(var i=0;i<WEAR.length;i++)if(WEAR[i].k===k)return WEAR[i];return null;}
+function eqS(){
+  state.sa=state.sa||{};
+  if(!state.eq){state.eq={};WEAR.forEach(function(w){if(state.sa[w.k]&&!state.eq[w.s])state.eq[w.s]=w.k;});}
+  return state.eq;
+}
+function eqCount(){var e=eqS(),n=0;SLOTS.forEach(function(sl){if(e[sl[0]])n++;});return n;}
+function eqSig(){var e=eqS();return SLOTS.map(function(sl){return e[sl[0]]||"";}).join(",");}
+function pilarNome(a){for(var i=0;i<PN.length;i++)if(PN[i][0]===a)return PN[i][1];return "";}
+function wearIcon(it){var c=mk(WICON[it.ic],{x:it.c1,y:it.c2});c.className="wic";return c;}
+function slotIcon(ic){var c=mk(WICON[ic],{x:"#3a352c",y:"#2a2620"});c.className="wic";return c;}
+var SLOTIC={cab:"hat",tro:"top",per:"pants",pes:"shoe",pul:"watch",bol:"card"};
+/* aplica as pecas vestidas no desenho do boneco */
+function wearRows(rows,pal){
+  var e=eqS(),r=rows.slice(),set=function(j,i,ch){r[j]=r[j].substr(0,i)+ch+r[j].substr(i+1);},w;
+  w=wearBy(e.tro);if(w){pal.c=w.t[0];pal.g=w.t[1];pal.w=w.t[2];if(w.tie){pal.R=w.c2;set(7,5,"R");set(7,6,"R");}}
+  w=wearBy(e.per);if(w)pal.p=w.c1;
+  w=wearBy(e.pes);if(w)pal.b=w.c1;
+  w=wearBy(e.cab);
+  if(w){
+    if(w.ic==="hat"){pal.H=w.c1;pal.K=w.c2;r[0]="...HHHHHH...";r[1]=".HKKKKKKKKH.";}
+    else if(w.ic==="glass"){pal.E=w.c1;r[3]="...EEEEEE...";}
+    else{r[0]="....hhhh....";r[2]="...ssssss...";}
+  }
+  w=wearBy(e.pul);if(w){pal.U=w.c1;set(8,1,"U");}
+  w=wearBy(e.bol);if(w){pal.O=w.ic==="card"?w.c2:w.c1;set(7,8,"O");}
+  return r;
+}
+function wearWhy(it){
+  state.sa=state.sa||{};
+  if(state.sa[it.k])return "Já é seu";
+  if((state.co||0)<it.p)return "Faltam "+(it.p-(state.co||0))+" moedas";
+  return "";
+}
+function wearBuy(it){
+  if(wearWhy(it))return;state.co-=it.p;state.sa[it.k]=1;if(state.attr)gain(it.a,it.v);eqS()[it.s]=it.k;
+  save();renderHead();sfx("pick");shopOpen(it.n.toUpperCase()+" · COMPRADO E VESTIDO","r");
+}
+function dollCv(px){var c=document.createElement("canvas");c.width=12;c.height=16;c.getContext("2d").drawImage(PLs()[0],0,0);c.className="dollcv";c.style.width=px+"px";c.style.height=Math.round(px*16/12)+"px";return c;}
+function renderEquipC(){
+  var b=$("equipC");if(!b)return;b.textContent="";if(!state.pacto)return;
+  b.appendChild(el("span","eyebrow","EQUIPAMENTO · "+eqCount()+" DE 6"));
+  var row=el("div","eqrow");row.appendChild(dollCv(42));
+  row.appendChild(el("p","muted",eqCount()?"O que você veste aparece no seu boneco. Troque quando quiser.":"Você ainda está com a roupa do começo. As bancas vendem roupas e acessórios."));
+  b.appendChild(row);b.appendChild(btn("btn ghost","Abrir o equipamento",function(){equipOpen();}));
+}
+function equipOpen(sel){
+  var e=eqS(),c=$("cer");c.textContent="";c.className="eqc";c.hidden=false;
+  if(!sel){sel="tro";for(var i=0;i<SLOTS.length;i++)if(e[SLOTS[i][0]]){sel=SLOTS[i][0];break;}}
+  var top=el("div","eqtop");top.appendChild(el("span","eyebrow","EQUIPAMENTO · "+eqCount()+" DE 6"));
+  top.appendChild(btn("btn ghost","Fechar",function(){cerClose();renderHud();renderEquipC();}));c.appendChild(top);
+  var w=el("div","eqw"),doll=el("div","doll");
+  SLOTS.forEach(function(sl){
+    var it=wearBy(e[sl[0]]),b=el("button","dslot d_"+sl[0]+(sel===sl[0]?" sel":"")+(it?" has":""));b.type="button";
+    b.setAttribute("aria-label",sl[1]+(it?": "+it.n:": vazio"));
+    b.appendChild(it?wearIcon(it):slotIcon(SLOTIC[sl[0]]));b.appendChild(el("small",null,sl[1]));
+    b.onclick=function(){equipOpen(sl[0]);};doll.appendChild(b);
+  });
+  var mid=el("div","dmid");mid.appendChild(dollCv(60));doll.appendChild(mid);
+  w.appendChild(doll);
+  var pn=el("div","eqi"),nome="";SLOTS.forEach(function(sl){if(sl[0]===sel)nome=sl[1];});
+  pn.appendChild(el("b","eqh",nome.toUpperCase()));
+  var mine=WEAR.filter(function(x){return x.s===sel&&state.sa[x.k];});
+  if(!mine.length)pn.appendChild(el("p","muted","Nada para vestir aqui ainda. Entre num prédio de toldo: as bancas vendem roupas e acessórios."));
+  mine.forEach(function(it){
+    var on=e[sel]===it.k,b=el("button","eqit"+(on?" on":""));b.type="button";
+    b.appendChild(wearIcon(it));var t=el("span");t.appendChild(el("b",null,it.n));t.appendChild(el("i",null,on?"Vestindo":"Toque para vestir"));b.appendChild(t);
+    b.onclick=function(){if(on)return;e[sel]=it.k;save();sfx("pick");equipOpen(sel);};pn.appendChild(b);
+  });
+  if(e[sel])pn.appendChild(btn("linkbtn","Tirar",function(){delete e[sel];save();equipOpen(sel);}));
+  pn.appendChild(el("p","eqn",eqCount()>=6?"Traje completo. Você ganha 1 moeda a mais em todo ganho.":"Complete os 6 espaços e ganhe 1 moeda a mais em todo ganho."));
+  pn.appendChild(el("p","eqn","O bônus de atributo de cada peça é seu para sempre, vestindo ou não."));
+  w.appendChild(pn);c.appendChild(w);
+}
 function shopFree(){var have=allTips(),l=[];ITIPS.forEach(function(t,i){if(have.indexOf(t)<0)l.push(i);});return l;}
 function shopWhy(it){
   state.sa=state.sa||{};
-  if(it.a&&state.sa[it.k])return "Já é seu";
   if((it.k==="cafe"||it.k==="pf")&&state.en>=100)return "Energia já está cheia";
   if(it.k==="pag"&&!shopFree().length)return "Você já tem todas";
   if((state.co||0)<it.p)return "Faltam "+(it.p-(state.co||0))+" moedas";
@@ -1003,22 +1143,34 @@ function shopBuy(it){
   if(it.k==="cafe")state.en=Math.min(100,state.en+40);
   else if(it.k==="pf")state.en=100;
   else if(it.k==="pag"){var f=shopFree(),ix=f[(IN?IN.h:7)%f.length];state.hn=state.hn||{};state.hn["loja:"+ix]=ix+1;state.xp+=10;save();renderHead();bigCard("DICA COMPRADA","✎","Página avulsa","“"+ITIPS[ix]+"”","+10 XP");return;}
-  else if(it.a){state.sa[it.k]=1;if(state.attr)gain(it.a,3);}
-  save();renderHead();sfx("pick");shopOpen(it.n.toUpperCase()+" · COMPRADO");
+  save();renderHead();sfx("pick");shopOpen(it.n.toUpperCase()+" · COMPRADO","b");
 }
-function shopOpen(msg){
-  var c=$("cer");c.textContent="";c.className="";c.hidden=false;
-  c.appendChild(el("span","eyebrow","A BANCA · ◉ "+(state.co||0)+" MOEDAS"));
-  c.appendChild(el("p","muted",msg||"Moeda se ganha vencendo Vacilos, derrubando Sombras e abrindo gavetas."));
-  var gr=el("div");gr.className="shopg";
-  SHOP.forEach(function(it){
+var shopTab="b";
+function shopOpen(msg,tab){
+  if(tab)shopTab=tab;
+  var c=$("cer");c.textContent="";c.className="eqc";c.hidden=false;
+  var top=el("div","eqtop");top.appendChild(el("span","eyebrow","A BANCA · ◉ "+(state.co||0)+" MOEDAS"));
+  top.appendChild(btn("btn ghost","Fechar",function(){cerClose();renderHud();}));c.appendChild(top);
+  var tabs=el("div","shtabs");
+  [["b","Balcão"],["r","Roupas e acessórios"]].forEach(function(t){var x=btn("shtab"+(shopTab===t[0]?" on":""),t[1],function(){shopOpen("",t[0]);});tabs.appendChild(x);});
+  tabs.appendChild(btn("shtab","Meu equipamento",function(){equipOpen();}));
+  c.appendChild(tabs);
+  c.appendChild(el("p","muted",msg||(shopTab==="b"?"Moeda se ganha vencendo Vacilos, derrubando Sombras e abrindo gavetas.":"Cada peça sobe um atributo para sempre e aparece no seu boneco.")));
+  var gr=el("div");gr.className="shopg"+(shopTab==="r"?" w5":"");
+  if(shopTab==="b")SHOP.forEach(function(it){
     var why=shopWhy(it),b=el("button","opt");b.type="button";b.disabled=!!why;b.style.cssText="text-align:left;display:flex;flex-direction:column;gap:2px;opacity:"+(why?".55":"1");
-    var top=el("b",null,it.n+" · ◉ "+it.p);top.style.color="var(--gold-hi)";b.appendChild(top);
+    var tp=el("b",null,it.n+" · ◉ "+it.p);tp.style.color="var(--gold-hi)";b.appendChild(tp);
     var sub=el("span",null,why||it.d);sub.style.cssText="font-size:13px;color:var(--muted)";b.appendChild(sub);
     b.onclick=function(){shopBuy(it);};gr.appendChild(b);
   });
+  else WEAR.forEach(function(it){
+    var why=wearWhy(it),own=!!state.sa[it.k],b=el("button","opt wopt"+(own?" own":""));b.type="button";b.disabled=!!why;
+    b.appendChild(wearIcon(it));var t=el("span");
+    t.appendChild(el("b",null,it.n));t.appendChild(el("i",null,own?"Já é seu":"◉ "+it.p+" · +"+it.v+" "+pilarNome(it.a)));
+    if(why&&!own)t.appendChild(el("i","no",why));
+    b.appendChild(t);b.onclick=function(){wearBuy(it);};gr.appendChild(b);
+  });
   c.appendChild(gr);
-  var x=btn("btn ghost","Fechar a banca",cerClose);c.appendChild(x);
 }
 function pageKey(x,y){return IN.key+":"+IN.fl+":"+x+":"+y;}
 function allTips(){var l=[];Object.keys(state.notes).forEach(function(ix){if(NOTES[ix])l.push(TIPS[NOTES[ix].tip]);});if(state.hn)Object.keys(state.hn).forEach(function(k){var t=ITIPS[state.hn[k]-1];if(t&&l.indexOf(t)<0)l.push(t);});return l;}
@@ -1157,8 +1309,8 @@ var PALC={
 };
 var PLC={};
 function PLs(){
-  var k=PALC[state.arq]?state.arq:"aguia";
-  if(!PLC[k]){var p={h:"#1c1714",s:"#d3a680",e:"#141210",p:"#1b1b22",b:"#090909"},q=PALC[k];p.c=q.c;p.g=q.g;p.w=q.w;PLC[k]=LEGS.map(function(l){return mk(BODY.concat(l),p);});}
+  var a=PALC[state.arq]?state.arq:"aguia",k=a+"|"+eqSig();
+  if(!PLC[k]){var p={h:"#1c1714",s:"#d3a680",e:"#141210",p:"#1b1b22",b:"#090909"},q=PALC[a];p.c=q.c;p.g=q.g;p.w=q.w;var rows=wearRows(BODY,p);PLC[k]=LEGS.map(function(l){return mk(rows.concat(l),p);});}
   return PLC[k];
 }
 var BODYF=BODY.slice();BODYF[3]="..hsessesh..";BODYF[4]="..hsssssh..";BODYF[5]="..hhsssshh..";BODYF[6]="..hcgwwgch..";
@@ -1894,7 +2046,7 @@ var TUT=[
  ["#bag","Os artefatos e as dicas que você achar pela cidade aparecem aqui. O lápis abre as páginas soltas."],
  [null,"Toda porta acesa abre: pare na frente dela e toque em AGIR. O que tem em cima da porta diz o que é. Lá dentro, Vacilo não entra.","portas"],
  ["#bars","Moeda se ganha vencendo Vacilos, acertando nos encontros com moradores, abrindo gavetas e derrubando Sombras. O total aparece aqui, ao lado da energia."],
- [null,"Para comprar, entre num prédio de toldo e fale com o vendedor atrás do balcão, logo na portaria. Café e prato feito devolvem energia. Também tem página avulsa e objetos que sobem os seus atributos.","banca"],
+ [null,"Para comprar, entre num prédio de toldo e fale com o vendedor do balcão. Café e prato feito devolvem energia. Roupa e acessório sobem atributo e aparecem no boneco. Para trocar, toque nele.","banca"],
  [null,"A regra da cidade: aqui dentro ninguém bate nas Sombras. Cada uma tem uma missão para a vida real. Você cumpre lá fora, conta aqui, e eu julgo o golpe. Uma Sombra por dia."],
  [null,"Hoje é o Dia 0. Abra a MISSÃO e faça o reconhecimento. Depois explore: Vacilos te param com perguntas e morador com balão tem um encontro para você. Bora."]
 ];
@@ -1991,6 +2143,8 @@ function frame(ts){
 function startLoop(){if(!raf){lastTs=0;raf=requestAnimationFrame(frame);}}
 cv.addEventListener("click",function(e){
   var r=cv.getBoundingClientRect(),c=cam();
+  var tx0=Math.floor(((e.clientX-r.left)/r.width*VW+c[0])/T),ty0=Math.floor(((e.clientY-r.top)/r.height*VH+c[1])/T);
+  if(tx0===P.x&&ty0===P.y&&!P.moving&&$("cer").hidden&&state.pacto){equipOpen();return;}
   goTo(Math.floor(((e.clientX-r.left)/r.width*VW+c[0])/T),Math.floor(((e.clientY-r.top)/r.height*VH+c[1])/T));
 });
 window.addEventListener("keydown",function(e){
@@ -2593,7 +2747,7 @@ $("chatSend").onclick=send;
 /* ---------- personagem ---------- */
 function renderRows(){
   if(!state.pacto)return;
-  renderStatus();renderExtras();
+  renderStatus();renderExtras();renderEquipC();
   var id=$("idCard");id.textContent="";
   id.appendChild(avatar(180));
   id.appendChild(el("span","eyebrow",numStr()+" · CLASSE "+guia().nome.replace(/^(A|O) /,"").toUpperCase()));
