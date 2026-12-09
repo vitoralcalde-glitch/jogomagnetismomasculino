@@ -443,6 +443,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
       <label><input type="checkbox" id="sndOn"> Efeitos sonoros</label>
       <label><input type="checkbox" id="musOn"> Música de fundo</label>
       <label><input type="checkbox" id="testMode"> Liberar o próximo território na hora, sem esperar até amanhã</label>
+      <button class="linkbtn" id="tutBtn" type="button">Rever o tutorial do jogo</button>
       <button class="linkbtn" id="resetBtn" type="button">Apagar tudo e criar o personagem de novo</button>
     </div>
   </div></section>
@@ -453,6 +454,18 @@ nav{position:fixed;right:8px;top:8px;z-index:2;display:flex;gap:6px}
 nav[hidden]{display:none}
 nav a{padding:10px 10px;text-align:center;text-decoration:none;color:var(--gold);font-size:10.5px;letter-spacing:.14em;font-weight:700;border:1px solid var(--gold-soft);border-radius:4px;background:rgba(10,10,9,.8)}
 @media (orientation:portrait){nav{top:auto;bottom:176px;left:8px;justify-content:center}}
+#tut{position:fixed;inset:0;z-index:6}
+#tut[hidden]{display:none}
+#tutRing{position:fixed;border:2px solid var(--gold-hi);border-radius:10px;box-shadow:0 0 0 9999px rgba(4,4,3,.78),0 0 22px rgba(241,218,138,.55);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+#tutRing.none{left:50%!important;top:50%!important;width:0!important;height:0!important;border-color:transparent;box-shadow:0 0 0 9999px rgba(4,4,3,.82)}
+#tutCard{position:fixed;width:min(360px,calc(100vw - 24px));background:#12110d;border:1px solid var(--gold);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:52px 1fr;column-gap:12px;row-gap:8px;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.7)}
+#tutCard img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+#tutCard .who{font:800 11px var(--body);letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+#tutCard .who small{display:block;color:var(--muted);letter-spacing:.14em;font-size:10px;margin-top:2px}
+#tutCard p{grid-column:1/-1;margin:0;color:#ece7dc;font-size:15px;line-height:1.45;text-align:left}
+#tutCard .trow{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between}
+#tutCard .trow .btn{width:auto;padding:11px 20px;font-size:13px}
+#tutCard .trow .linkbtn{font-size:13px}
 #cer{position:fixed;inset:0;z-index:5;background:#080807;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;padding:24px;text-align:center;overflow-y:auto}
 #cer::before,#cer::after{content:"";flex:1 0 0}
 #cer[hidden]{display:none}
@@ -476,6 +489,7 @@ nav a{padding:10px 10px;text-align:center;text-decoration:none;color:var(--gold)
   <a href="#jornada">FICHA</a>
 </nav>
 <div id="cer" role="dialog" aria-modal="true" aria-live="polite" hidden></div>
+<div id="tut" hidden><div id="tutRing"></div><div id="tutCard" role="dialog" aria-live="polite"></div></div>
 
 <script>
 (function(){
@@ -1861,6 +1875,56 @@ function questTalk(c){
   if(q===2){var xp=state.arts[5]?120:60;state.q[k]=3;state.xp+=xp;save();renderHead();sfx("ok");burst(c.px+8,c.py+8,"#F1DA8A",16);toast("MISSÃO CUMPRIDA · +"+xp+" XP");return "Você achou! Pouca gente aqui para pra ajudar. Fica com isso pela gentileza. E, olha, "+LORE[(k-1)*2+1].charAt(0).toLowerCase()+LORE[(k-1)*2+1].slice(1);}
   return LORE[(k-1)*2+1];
 }
+/* ---------- tutorial: o guia mostra a tela, passo a passo ---------- */
+var TUT=[
+ [null,"Eu sou {g}, o seu guia nestes sete dias. Antes de você sair andando, deixa eu te mostrar como a cidade funciona. Leva um minuto."],
+ ["#pad","Para andar, use as setas. Se preferir, toque em qualquer ponto do mapa e você vai até lá sozinho."],
+ ["#act","AGIR serve para tudo: falar com morador, entrar em porta acesa, abrir baú, descer em bueiro. Chegou perto, tocou."],
+ ["#bars","Aqui ficam a sua energia, as moedas e o nível. Vacilo respondido errado tira energia. Cama, café e prato feito devolvem."],
+ ["#msg","Neste quadro eu falo com você. Ficou perdido? Leia aqui o que fazer agora."],
+ ["#nav a[href='#desafio']","MISSÃO é o coração do jogo. Você abre, lê a missão do dia, cumpre na vida real e volta para me contar como foi. É o seu relato que move tudo aqui."],
+ ["#nav a[href='#mentor']","Em GUIA você conversa comigo quando quiser. Dúvida sobre a missão ou uma situação que travou, é só perguntar."],
+ ["#nav a[href='#jornada']","FICHA é o seu personagem: atributos, skills, cartas e o diário das batalhas."],
+ ["#bag","Os artefatos e as dicas que você achar pela cidade aparecem aqui. O lápis abre as páginas soltas."],
+ [null,"A regra da cidade: aqui dentro ninguém bate nas Sombras. Cada uma tem uma missão para a vida real. Você cumpre lá fora, conta aqui, e eu julgo o golpe. Uma Sombra por dia."],
+ [null,"Hoje é o Dia 0. Abra a MISSÃO e faça o reconhecimento. Depois explore: Vacilos te param com perguntas, morador com balão tem um encontro para você e porta com toldo é banca. Bora."]
+];
+var tutI=0,tutOn=false;
+function tutPlace(){
+  if(!tutOn)return;
+  var st=TUT[tutI],ring=$("tutRing"),card=$("tutCard"),t=st[0]?document.querySelector(st[0]):null,r=t?t.getBoundingClientRect():null;
+  var W=window.innerWidth,H=window.innerHeight;
+  if(r&&r.width>0&&r.height>0){
+    ring.className="";ring.style.left=(r.left-5)+"px";ring.style.top=(r.top-5)+"px";ring.style.width=(r.width+10)+"px";ring.style.height=(r.height+10)+"px";
+  }else{ring.className="none";r=null;}
+  var cw=card.offsetWidth,ch=card.offsetHeight,x=(W-cw)/2,y=(H-ch)/2;
+  if(r){
+    if(W>H){x=(r.left+r.width/2>W/2)?Math.max(12,r.left-cw-18):Math.min(W-cw-12,r.right+18);y=Math.max(12,Math.min(H-ch-12,r.top+r.height/2-ch/2));
+      if(x<12||x+cw>W-12){x=(W-cw)/2;y=(r.top+r.height/2>H/2)?Math.max(12,r.top-ch-16):Math.min(H-ch-12,r.bottom+16);}}
+    else{x=(W-cw)/2;y=(r.top+r.height/2>H/2)?Math.max(12,r.top-ch-16):Math.min(H-ch-12,r.bottom+16);}
+  }
+  card.style.left=Math.round(x)+"px";card.style.top=Math.round(y)+"px";
+}
+function tutStep(){
+  var st=TUT[tutI],card=$("tutCard"),g=guia();card.textContent="";
+  var im=el("img");im.src="img/"+state.arq+".jpg";im.alt="";card.appendChild(im);
+  var who=el("div","who",g.nome);who.appendChild(el("small",null,"TUTORIAL · "+(tutI+1)+" DE "+TUT.length));card.appendChild(who);
+  card.appendChild(el("p",null,st[1].replace("{g}",g.nome)));
+  var row=el("div","trow");
+  row.appendChild(btn("linkbtn",tutI<TUT.length-1?"Pular tutorial":"",function(){endTut();}));
+  var b=btn("btn",tutI<TUT.length-1?"Próximo":"Começar",function(){tutI++;if(tutI<TUT.length){sfx("talk");tutStep();}else endTut();});
+  row.appendChild(b);card.appendChild(row);
+  tutPlace();b.focus({preventScroll:true});
+}
+function startTut(){
+  if(tutOn)return;tutOn=true;tutI=0;P.path=[];P.target=null;pad=null;immune=performance.now()+1e9;
+  $("tut").hidden=false;tutStep();
+}
+function endTut(){
+  tutOn=false;$("tut").hidden=true;state.tut=1;save();immune=performance.now()+15000;
+  toast("ABRA A MISSÃO PARA COMEÇAR");
+}
+window.addEventListener("resize",function(){setTimeout(tutPlace,120);});
 function intro(cb){
   var S=["Essa cidade tem uma mania esquisita.","Ela só enxerga quem ocupa o próprio lugar. O resto passa batido: ninguém lembra do rosto, da voz, do nome.","Você já passou batido muitas vezes. E toda vez que baixou a cabeça, engoliu a opinião ou disse sim querendo dizer não, uma Sombra engordou.","São sete, uma em cada bairro. O detalhe: aqui dentro ninguém bate nelas. Elas só apanham do que você faz lá fora, na vida real.","Pelas ruas tem Vacilos soltos, morador precisando de favor e coisa escondida em todo canto. Seu guia te espera. Bora."],i=0;
   var c=$("cer");c.className="";c.hidden=false;
@@ -2544,6 +2608,7 @@ $("sndOn").onchange=function(){state.mute=!this.checked;save();if(!state.mute)ac
 $("musOn").onchange=function(){state.music=this.checked;save();ac();musSync();};
 $("testMode").onchange=function(){state.test=this.checked;save();renderRows();};
 var armed=false;
+$("tutBtn").onclick=function(){state.tut=0;location.hash="jogo";setTimeout(function(){if(running)startTut();},600);};
 $("resetBtn").onclick=function(){
   if(!armed){armed=true;this.textContent="Toque de novo para confirmar. Isso apaga personagem, relatos e conversa.";return;}
   armed=false;this.textContent="Apagar tudo e criar o personagem de novo";
@@ -2560,6 +2625,7 @@ function show(v){
   renderHead();running=game;musSync();
   if(game){
     fit();renderDayCore();fillEcos();startLoop();
+    if(!state.tut&&state.d0&&state.d0.status==="open"&&$("cer").hidden)setTimeout(function(){if(running&&!state.tut&&$("cer").hidden)startTut();},700);
     if(state.d0&&state.d0.status==="ok"&&!state.d0.seen&&d0ready()){state.d0.seen=1;save();shake(600);sfx("crumble");toast("A PRIMEIRA SOMBRA APARECEU EM "+DAYS[0].lugar.toUpperCase());}
     var top=1;for(var kq=1;kq<=7;kq++)if(isOpen(kq))top=kq;
     if(top>(state.wallsSeen||1)){state.wallsSeen=top;save();shake(800);sfx("crumble");toast("O MURO PARA "+DAYS[top-1].lugar.toUpperCase()+" SE DESFEZ");}
