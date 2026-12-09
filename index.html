@@ -294,7 +294,16 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .steps{gap:8px}
   .mbody{padding:11px 13px;gap:8px}
   .mbody h2{font-size:21px}
-  #v-jornada .wrap{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  #v-jornada .wrap{display:grid;grid-template-columns:1fr 1fr;align-items:start;grid-auto-flow:dense}
+  #v-jornada #extras{grid-column:1/-1;gap:10px}
+  #v-jornada #aval{display:none}
+  #v-jornada .tasks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #v-jornada .task{padding:8px 12px}
+  #v-jornada .treino{display:grid;grid-template-columns:minmax(0,1fr) 200px;column-gap:16px;row-gap:4px;align-items:center}
+  #v-jornada .treino>*{grid-column:1;margin:0}
+  #v-jornada .treino>.btn,#v-jornada .treino>button{grid-column:2;grid-row:1/span 4;align-self:center}
+  #v-jornada #idCard .av.big{width:118px!important;height:118px!important}
+  #v-jornada #idCard{gap:6px;padding:12px}
   #cer{gap:9px;padding:12px 16px}
   #cer.two{flex-direction:row;align-items:center;justify-content:center;gap:26px}
   #cer.two::before,#cer.two::after{display:none}
@@ -334,6 +343,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
 .verdict.ok b{color:var(--ok)}.verdict.ok{border-color:#3d5a45}
 .verdict.back b{color:var(--warn)}.verdict.back{border-color:#6b4a30}
 .verdict p{margin:0;white-space:pre-wrap}
+.tasks{display:grid;gap:8px}
 .task{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:12px 14px;cursor:pointer}
 .task b{font-weight:600;display:block}
 .task small{color:var(--muted);font-size:12px;letter-spacing:.08em}
@@ -2068,7 +2078,7 @@ function renderExtras(){
     var c=el("div","card");
     c.appendChild(el("span","eyebrow","SUAS SKILLS HOJE"));
     c.appendChild(el("p","muted","Usou no mundo real? Marque. Cada uso vale 10 XP, 1 ponto no atributo e sobe a skill."));
-    var done=state.tasks.d===t?state.tasks.k:{};
+    var done=state.tasks.d===t?state.tasks.k:{},tw=el("div","tasks");c.appendChild(tw);
     avail.forEach(function(i){
       var on=!!done[i],b=el("button","task"+(on?" on":""));b.type="button";b.disabled=on;
       var tx=el("span");tx.appendChild(el("b",null,DAYS[i-1].skill+" · Nv "+skLevel(i)));tx.appendChild(el("small",null,DAYS[i-1].sfx));
@@ -2079,11 +2089,11 @@ function renderExtras(){
         var nc=checkCards();save();renderHead();renderStatus();renderExtras();renderRows();
         if(skLevel(i)>l0)showSkill(i,true);else if(nc.length)showCard(nc[0],true);
       };
-      c.appendChild(b);
+      tw.appendChild(b);
     });
     box.appendChild(c);
   }
-  var tr=el("div","card");
+  var tr=el("div","card treino");
   tr.appendChild(el("span","eyebrow","TREINO GUIADO · 1 MINUTO"));
   tr.appendChild(el("h2",null,"Antes de entrar")).style.fontSize="24px";
   tr.appendChild(el("p","muted","Cinco respirações para baixar o ritmo antes de uma reunião, um encontro ou uma conversa difícil. Vale 15 XP uma vez por dia."));
