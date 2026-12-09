@@ -151,6 +151,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #mapCap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--gold);background:rgba(10,10,9,.75);border:1px solid var(--line);padding:4px 10px;white-space:nowrap;pointer-events:none}
 #rot{display:none;position:absolute;inset:0;z-index:30;background:rgba(8,8,7,.88);align-items:center;justify-content:center;padding:22px}
 #rot.off{display:none!important}
+.tiprow{display:flex;gap:8px;width:100%;max-width:440px}.tiprow .btn{flex:1;width:auto;padding-left:6px;padding-right:6px}
 .rc{width:100%;max-width:330px;background:#14120d;border:1px solid var(--gold);border-radius:6px;padding:28px 22px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .rc h2{font-family:var(--display);font-size:30px;line-height:1.1;margin:0;color:var(--gold-hi)}
 .rc p{margin:0;font-size:17px;line-height:1.4;color:#e9e4d8}
@@ -574,7 +575,7 @@ function renderHud(){
   var mkSlot=function(txt,label,fn){var b=el("button","slot"+(fn?" on":""),txt);b.type="button";b.disabled=!fn;if(fn){b.setAttribute("aria-label",label);b.onclick=fn;}return b;};
   for(i=1;i<=8;i++)(function(n){var l=n<=7?skLevel(n):0;sl.appendChild(mkSlot(l?String(l):"",l?DAYS[n-1].skill+", nível "+l:"",l?function(){showSkill(n,false);}:null));})(i);
   for(i=0;i<7;i++)(function(n){var has=!!state.arts[n];bg.appendChild(mkSlot(has?"◆":"",has?ARTN[n][0]:"",has?function(){bigCard("ARTEFATO","◆",ARTN[n][0],ARTN[n][1],"");}:null));})(i);
-  var nn=Object.keys(state.notes).length;bg.appendChild(mkSlot(nn?"✎":"",nn+" dicas encontradas",nn?function(){location.hash="jornada";}:null));
+  var nn=Object.keys(state.notes).length;bg.appendChild(mkSlot(nn?"✎":"",nn+" dicas encontradas",nn?function(){tipsCard(nn-1);}:null));
   $("bEn").style.width=state.en+"%";$("bEnT").textContent="ENERGIA "+state.en;$("frz").hidden=!state.arts[3];
   $("bXp").style.width=(state.xp%150/150*100)+"%";$("bXpT").textContent="NÍVEL "+level()+" · "+state.xp+" XP";
 }
@@ -1803,6 +1804,18 @@ function startBreath(){
     brT=setTimeout(step,p[1]*1000);
   }
   brT=setTimeout(step,700);
+}
+function tipsCard(i){
+  var ks=Object.keys(state.notes),n=ks.length;if(!n)return;i=(i+n)%n;
+  var c=$("cer");c.textContent="";c.hidden=false;
+  var w=el("div","cardbig");
+  w.appendChild(el("span","eyebrow","DICAS ENCONTRADAS · "+(i+1)+" DE "+n));w.appendChild(el("div","wax","✎"));
+  w.appendChild(el("p","lead","“"+TIPS[NOTES[ks[i]].tip]+"”"));
+  if(n<NOTES.length)w.appendChild(el("p","muted","Ainda há "+(NOTES.length-n)+" páginas soltas pela cidade."));
+  c.appendChild(w);
+  var row=el("div","tiprow");
+  if(n>1){row.appendChild(btn("btn ghost","Anterior",function(){sfx("talk");tipsCard(i-1);}));row.appendChild(btn("btn ghost","Próxima",function(){sfx("talk");tipsCard(i+1);}));}
+  var b=btn("btn","Fechar",cerClose);row.appendChild(b);c.appendChild(row);b.focus({preventScroll:true});
 }
 function bigCard(eyebrow,sym,nome,frase,extra){
   if(extra)sfx("pick");
