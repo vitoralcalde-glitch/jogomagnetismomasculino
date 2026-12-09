@@ -521,7 +521,7 @@ nav{position:fixed;right:8px;top:8px;z-index:2;display:flex;gap:6px}
 nav[hidden]{display:none}
 nav a{padding:10px 10px;text-align:center;text-decoration:none;color:var(--gold);font-size:10.5px;letter-spacing:.14em;font-weight:700;border:1px solid var(--gold-soft);border-radius:4px;background:rgba(10,10,9,.8)}
 @media (orientation:portrait){nav{top:auto;bottom:176px;left:8px;justify-content:center}}
-@media (orientation:portrait) and (max-height:720px){#pr{top:auto!important;bottom:226px}}
+@media (orientation:portrait){#pr{top:auto!important;bottom:226px}}
 #tut{position:fixed;inset:0;z-index:6}
 #tut[hidden]{display:none}
 #tutRing{position:fixed;border:2px solid var(--gold-hi);border-radius:10px;box-shadow:0 0 0 9999px rgba(4,4,3,.78),0 0 22px rgba(241,218,138,.55);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
@@ -660,7 +660,7 @@ function syncNow(keep){
   if(!HOSTED||!state.email||!state.codeOk||!state.pacto||!state.dev)return;
   var cp={};for(var k in state)if(k!=="code"&&k!=="codeOk"&&k!=="dev"&&k!=="instOk")cp[k]=state[k];
   var body=JSON.stringify({email:state.email,device:state.dev,state:cp});if(body===syncLast)return;syncLast=body;
-  try{fetch("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:body,keepalive:!!keep&&body.length<60000}).then(function(r){if(r&&(r.status===401||r.status===403)){syncLast="";accessCheck(true);}}).catch(function(){syncLast="";});}catch(e){syncLast="";}
+  try{fetch("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:body,keepalive:!!keep&&body.length<60000}).then(function(r){if(r&&(r.status===401||r.status===403)){syncLast="";r.json().catch(function(){return {};}).then(accessDenied);}}).catch(function(){syncLast="";});}catch(e){syncLast="";}
 }
 var chkAt=0,chkBusy=false;
 function kickOut(msg,wipe){
@@ -671,17 +671,18 @@ function kickOut(msg,wipe){
   save();try{history.replaceState(null,"",location.pathname);}catch(e){}
   location.reload();
 }
+function accessDenied(j){
+  if(!j||!state.codeOk)return;
+  if(j.error==="revoked")kickOut("O acesso deste e-mail foi cancelado.",true);
+  else if(j.error==="auth")kickOut("Este aparelho foi desconectado. Entre de novo com o e-mail da compra.",false);
+}
 function accessCheck(force){
   if(typeof HOSTED==="undefined"||!HOSTED||!state.codeOk||!state.email||!state.dev||chkBusy)return;
   if(!force&&Date.now()-chkAt<240000)return;
   chkAt=Date.now();chkBusy=true;
   try{fetch("/api/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:state.email,device:state.dev})}).then(function(r){
     if(r.status!==401&&r.status!==403){chkBusy=false;return;}
-    return r.json().catch(function(){return {};}).then(function(j){
-      chkBusy=false;
-      if(j.error==="revoked"||j.error==="not_found")kickOut("O acesso deste e-mail foi cancelado.",true);
-      else if(j.error==="auth")kickOut("Este aparelho foi desconectado. Entre de novo com o e-mail da compra.",false);
-    });
+    return r.json().catch(function(){return {};}).then(function(j){chkBusy=false;accessDenied(j);});
   }).catch(function(){chkBusy=false;});}catch(e){chkBusy=false;}
 }
 setInterval(function(){if(!document.hidden)accessCheck(false);},60000);
@@ -1400,7 +1401,7 @@ function fit(){
   var st=$("stage"),W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;
   fitW=W;fitH=H;fitL=isLand();
   if(fitL){W=cv.clientWidth||W;VH=H>=560?224:144;VW=Math.ceil(VH*W/H);if(VW<184){VW=184;VH=Math.min(224,Math.ceil(184*H/W));}VW=Math.min(MW*T,VW);cv.style.height="100%";}
-  else{VW=176;VH=Math.min(208,Math.round(176*H/W));cv.style.height=Math.round(W*VH/VW)+"px";}
+  else{VW=176;var ch9=Math.min(Math.round(W*208/176),H-312);VH=Math.max(128,Math.min(208,Math.round(176*ch9/W)));cv.style.height=Math.round(W*VH/VW)+"px";}
   cv.width=VW;cv.height=VH;g.imageSmoothingEnabled=false;
 }
 window.addEventListener("resize",fit);
