@@ -148,7 +148,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .xp b{display:block;font-family:var(--display);font-size:20px;color:var(--text)}
 #stage{position:fixed;inset:0;z-index:1;background:#000;overflow:hidden}
 #world{position:absolute;left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;cursor:pointer}
-#toast{position:absolute;left:50%;top:58px;transform:translateX(-50%);max-width:92%;background:rgba(10,10,9,.88);border:1px solid var(--gold-soft);padding:5px 10px;font-size:10px;letter-spacing:.16em;font-weight:700;color:var(--gold-hi);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+#toast{position:absolute;left:50%;top:112px;z-index:4;transform:translateX(-50%);max-width:92%;background:rgba(10,10,9,.88);border:1px solid var(--gold-soft);padding:5px 10px;font-size:10px;letter-spacing:.16em;font-weight:700;color:var(--gold-hi);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
 #toast.on{opacity:1}
 #mapCap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--gold);background:rgba(10,10,9,.75);border:1px solid var(--line);padding:4px 10px;white-space:nowrap;pointer-events:none}
 #rot{display:none;position:absolute;inset:0;z-index:30;background:rgba(8,8,7,.88);align-items:center;justify-content:center;padding:22px}
@@ -195,8 +195,9 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .wopt{display:flex!important;align-items:center;gap:9px;text-align:left;padding:8px 10px!important}
 .wopt span,.eqit span{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wopt b,.eqit b{color:var(--gold-hi);font-size:13.5px;line-height:1.2;font-weight:600}
+.wopt span,.wopt b,.wopt i{overflow-wrap:anywhere}
 .wopt i,.eqit i{font-style:normal;font-size:11.5px;color:var(--muted);line-height:1.25}
-.wopt i.no{color:#c98a80}.wopt:disabled{opacity:.6}.wopt.own{opacity:.75;border-color:var(--gold-soft)}
+.wopt i.no{color:#e2a498}.wopt:disabled{opacity:.78}.wopt:disabled .wic{opacity:.6}.wopt.own{opacity:.75;border-color:var(--gold-soft)}
 .eqw{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:760px}
 .doll{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(4,64px);gap:5px;flex:none}
 .dslot{background:#191714;border:1px solid #2e2a22;box-shadow:inset 0 0 0 1px #0a0a09;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;cursor:pointer;color:var(--muted)}
@@ -223,6 +224,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .eqrow{display:flex;align-items:center;gap:12px;text-align:left}.eqrow p{margin:0}
 @media (orientation:landscape){
   .shopg.w5{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;gap:6px}
+  @media (max-width:700px){.shopg.w5{grid-template-columns:repeat(4,minmax(0,1fr))}}
   .eqw{flex-direction:row;align-items:flex-start;justify-content:center;gap:22px}
 }
 @media (orientation:landscape) and (max-height:430px){
@@ -281,7 +283,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media (orientation:landscape){
   #pl,#pr{position:absolute;top:0;bottom:0;background:#0e0d0b;display:flex;flex-direction:column;gap:6px}
   #pl{left:0;width:166px;padding:52px 8px 136px;border-right:1px solid var(--gold-soft)}
-  #pr{left:auto;right:0;width:176px;padding:6px 8px 90px;border-left:1px solid var(--gold-soft)}
+  #pr{left:auto;right:0;width:176px;padding:6px 8px 116px;border-left:1px solid var(--gold-soft)}
   #msg{flex:1;min-height:0}
   #bag{display:flex;flex-direction:column;gap:4px}
   #world{left:166px;width:calc(100% - 342px)}
@@ -291,9 +293,9 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .top .count{display:none}
   .who small{font-size:8.5px;letter-spacing:.08em}
   .who strong{font-size:14px}
-  #nav{top:auto;bottom:50px;right:8px;left:auto;width:160px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  #nav{top:auto;bottom:48px;right:8px;left:auto;width:160px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
   #nav[hidden]{display:none}
-  #nav a{padding:9px 1px;font-size:8px;letter-spacing:.03em}
+  #nav a{padding:8px 2px;font-size:10px;letter-spacing:.1em}
   #act{right:8px;bottom:6px;width:160px;height:38px;border-radius:4px}
   #pad{left:20px;bottom:6px;width:126px;height:126px}
   #frz{right:186px;bottom:8px}
@@ -507,6 +509,7 @@ nav{position:fixed;right:8px;top:8px;z-index:2;display:flex;gap:6px}
 nav[hidden]{display:none}
 nav a{padding:10px 10px;text-align:center;text-decoration:none;color:var(--gold);font-size:10.5px;letter-spacing:.14em;font-weight:700;border:1px solid var(--gold-soft);border-radius:4px;background:rgba(10,10,9,.8)}
 @media (orientation:portrait){nav{top:auto;bottom:176px;left:8px;justify-content:center}}
+@media (orientation:portrait) and (max-height:720px){#pr{top:auto!important;bottom:226px}}
 #tut{position:fixed;inset:0;z-index:6}
 #tut[hidden]{display:none}
 #tutRing{position:fixed;border:2px solid var(--gold-hi);border-radius:10px;box-shadow:0 0 0 9999px rgba(4,4,3,.78),0 0 22px rgba(241,218,138,.55);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
@@ -1035,7 +1038,7 @@ function subExit(){
   inSay("GRADE TRANCADA","Esse túnel leva a outro bairro, mas a grade só abre quando o muro lá em cima cair.");
 }
 /* ---------- moedas e a banca ---------- */
-function earn(n){state.co=(state.co||0)+n+(eqCount()>=6?1:0);}
+function earn(n){n+=(eqCount()>=6?1:0);state.co=(state.co||0)+n;return n;}
 var SHOP=[
  {k:"cafe",n:"Café forte",d:"+40 de energia",p:12},
  {k:"pf",n:"Prato feito",d:"Energia cheia",p:25},
@@ -1044,12 +1047,12 @@ var SHOP=[
 var SLOTS=[["cab","Cabeça"],["tro","Tronco"],["per","Pernas"],["pes","Pés"],["pul","Pulso"],["bol","Bolso"]];
 var WEAR=[
  {k:"w_corte",s:"cab",n:"Corte na Régua",p:30,a:"p",v:1,ic:"hair",c1:"#1c1714",c2:"#d3a680"},
- {k:"w_oculos",s:"cab",n:"Óculos Escuros",p:45,a:"po",v:1,ic:"glass",c1:"#0b0b0d",c2:"#4a4a58"},
+ {k:"w_oculos",s:"cab",n:"Óculos Escuros",p:45,a:"po",v:1,ic:"glass",c1:"#0b0b0d",c2:"#4a4a58",i1:"#8a8478",i2:"#1b1b22"},
  {k:"w_chapeu",s:"cab",n:"Chapéu Panamá",p:80,a:"ps",v:2,ic:"hat",c1:"#e6dcc0",c2:"#2a2420"},
  {k:"w_camisa",s:"tro",n:"Camisa Branca",p:40,a:"p",v:1,ic:"top",c1:"#e9e4d8",c2:"#cfc8b8",t:["#e9e4d8","#d2ccbd","#e9e4d8"]},
  {k:"w_jaqueta",s:"tro",n:"Jaqueta de Couro",p:90,a:"po",v:2,ic:"top",c1:"#4a2f1a",c2:"#1b1a18",t:["#4a2f1a","#6a4628","#1b1a18"]},
  {k:"w_blazer",s:"tro",n:"Blazer Marinho",p:120,a:"ps",v:2,ic:"top",c1:"#24386a",c2:"#ece7dc",t:["#24386a","#33508c","#ece7dc"]},
- {k:"w_terno",s:"tro",n:"Terno Grafite",p:200,a:"ps",v:2,ic:"top",c1:"#3c3f48",c2:"#b8443a",t:["#3c3f48","#555964","#ece7dc"],tie:1},
+ {k:"w_terno",s:"tro",n:"Terno Grafite",p:200,a:"ps",v:2,ic:"top",c1:"#8a8d96",c2:"#b8443a",t:["#8a8d96","#b4b7c0","#ece7dc"],tie:1},
  {k:"w_jeans",s:"per",n:"Jeans Escuro",p:35,a:"po",v:1,ic:"pants",c1:"#2a4170",c2:"#1a2742"},
  {k:"w_alfa",s:"per",n:"Calça de Alfaiataria",p:90,a:"p",v:2,ic:"pants",c1:"#5c5c66",c2:"#3c3c44"},
  {k:"w_tenis",s:"pes",n:"Tênis Branco",p:40,a:"po",v:1,ic:"shoe",c1:"#e6e2d8",c2:"#9a958a"},
@@ -1092,13 +1095,14 @@ function wearBy(k){for(var i=0;i<WEAR.length;i++)if(WEAR[i].k===k)return WEAR[i]
 function eqS(){
   state.sa=state.sa||{};
   if(!state.eq){state.eq={};WEAR.forEach(function(w){if(state.sa[w.k]&&!state.eq[w.s])state.eq[w.s]=w.k;});}
-  for(var sk in state.eq){var w0=wearBy(state.eq[sk]);if(!w0||!wearHas(w0))delete state.eq[sk];}
+  if(typeof state.eq!=="object"||Array.isArray(state.eq))state.eq={};
+  for(var sk in state.eq){var w0=wearBy(state.eq[sk]);if(!w0||w0.s!==sk||!wearHas(w0))delete state.eq[sk];}
   return state.eq;
 }
 function eqCount(){var e=eqS(),n=0;SLOTS.forEach(function(sl){if(e[sl[0]])n++;});return n;}
 function eqSig(){var e=eqS();return SLOTS.map(function(sl){return e[sl[0]]||"";}).join(",");}
 function pilarNome(a){for(var i=0;i<PN.length;i++)if(PN[i][0]===a)return PN[i][1];return "";}
-function wearIcon(it){var c=mk(WICON[it.ic],{x:it.c1,y:it.c2});c.className="wic";return c;}
+function wearIcon(it){var c=mk(WICON[it.ic],{x:it.i1||it.c1,y:it.i2||it.c2});c.className="wic";return c;}
 function slotIcon(ic){var c=mk(WICON[ic],{x:"#3a352c",y:"#2a2620"});c.className="wic";return c;}
 var SLOTIC={cab:"hat",tro:"top",per:"pants",pes:"shoe",pul:"watch",bol:"card"};
 /* aplica as pecas vestidas no desenho do boneco */
@@ -1133,7 +1137,7 @@ function dollCv(px){var c=document.createElement("canvas");c.width=12;c.height=1
 var muralD=null,muralAt=0;
 function renderMural(){
   var b=$("muralC");if(!b)return;var m=muralD;
-  if(!m||!m.ok||m.total==null){b.hidden=true;return;}
+  if(!m||!m.ok||m.total==null||!Array.isArray(m.d)){b.hidden=true;return;}
   b.hidden=false;b.textContent="";
   b.appendChild(el("span","eyebrow","MURAL DA CIDADE"));
   if(!m.on)b.appendChild(el("p","muted","Prévia: por enquanto só você vê. Abre para todos quando a cidade encher."));
@@ -1146,17 +1150,18 @@ function renderMural(){
   b.appendChild(w);
   b.appendChild(el("p","muted","Quantos já derrubaram cada Sombra. As que você venceu estão em dourado."));
   var f=el("p","mbig");f.appendChild(el("b",null,String(m.fim||0)));f.appendChild(document.createTextNode((m.fim===1?" chegou":" chegaram")+" ao fim das sete"));b.appendChild(f);
-  if(m.last&&m.last.length){
-    var l=el("div","mlast");m.last.forEach(function(x){var nm=(ARQ[x.arq]||{}).nome||"";l.appendChild(el("span",null,"Nº "+("000"+x.num).slice(-4)+(nm?" · "+nm.replace(/^(A|O) /,""):"")));});
+  var lastL=Array.isArray(m.last)?m.last.filter(function(x){return x&&typeof x==="object";}):[];
+  if(lastL.length){
+    var l=el("div","mlast");lastL.forEach(function(x){var nm=(ARQ[x.arq]||{}).nome||"";l.appendChild(el("span",null,"Nº "+("000"+x.num).slice(-4)+(nm?" · "+nm.replace(/^(A|O) /,""):"")));});
     b.appendChild(el("span","step","ÚLTIMOS A CHEGAR"));b.appendChild(l);
   }
 }
 function loadMural(){
-  renderMural();
+  try{renderMural();}catch(e){var mb=$("muralC");if(mb)mb.hidden=true;}
   if(typeof HOSTED==="undefined"||!HOSTED||!state.pacto||Date.now()-muralAt<300000)return;
   if(!(state.email&&state.dev)&&!state.code)return;
   muralAt=Date.now();
-  try{fetch("/api/mural",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:state.email,device:state.dev,code:state.code})}).then(function(r){return r.json();}).then(function(j){muralD=j;renderMural();}).catch(function(){});}catch(e){}
+  try{fetch("/api/mural",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:state.email,device:state.dev,code:state.code})}).then(function(r){return r.json();}).then(function(j){muralD=j;try{renderMural();}catch(e){var mb=$("muralC");if(mb)mb.hidden=true;}}).catch(function(){});}catch(e){}
 }
 function renderEquipC(){
   var b=$("equipC");if(!b)return;b.textContent="";if(!state.pacto)return;
@@ -1259,7 +1264,7 @@ function inInteract(t){
   }else if(ch==="g"){
     state.hs=state.hs||{};
     var gk=IN.fl?IN.key+"f"+IN.fl:IN.key;
-    if(!state.hs[gk]){state.hs[gk]=1;state.xp+=15;earn(3);save();renderHead();sfx("pick");burst(t.x*T+8,t.y*T+8,"#F1DA8A",14);toast("+15 XP · +3 MOEDAS");inSay("GAVETA","Um bilhete dobrado: “"+DNOTES[(h>>7)%DNOTES.length]+"”");}
+    if(!state.hs[gk]){state.hs[gk]=1;state.xp+=15;var gm=earn(3);save();renderHead();sfx("pick");burst(t.x*T+8,t.y*T+8,"#F1DA8A",14);toast("+15 XP · +"+gm+" MOEDAS");inSay("GAVETA","Um bilhete dobrado: “"+DNOTES[(h>>7)%DNOTES.length]+"”");}
     else inSay("GAVETA","Vazia. Você já pegou o que tinha aqui.");
   }else if(ch==="m")inSay("MESA","Uma xícara de café ainda morna. Alguém mora bem aqui.");
   else if(ch==="T")inSay("LUNETA","Lá de cima a cidade é pequena. Quem te parecia gigante some no meio das luzes.");
@@ -1598,7 +1603,7 @@ function startEnc(c){
     cc.textContent="";
     cc.appendChild(el("div","stampw "+(ix===2?"back":"ok"),ix===0?"MANDOU BEM":ix===1?"PASSOU RASO":"TRAVOU"));
     cc.appendChild(el("p",null,e.r[ix]));
-    if(ix===0){if(paid){state.xp+=20;earn(5);if(state.attr)gain(e.p,1);}sfx("ok");cc.appendChild(el("p","gains",paid?"+20 XP · +5 MOEDAS · +1 "+nome.toUpperCase():"SEM XP: VOCÊ JÁ TREINOU BASTANTE AQUI HOJE. AGORA É LÁ FORA."));}
+    if(ix===0){var gm2=0;if(paid){state.xp+=20;gm2=earn(5);if(state.attr)gain(e.p,1);}sfx("ok");cc.appendChild(el("p","gains",paid?"+20 XP · +"+gm2+" MOEDAS · +1 "+nome.toUpperCase():"SEM XP: VOCÊ JÁ TREINOU BASTANTE AQUI HOJE. AGORA É LÁ FORA."));}
     else if(ix===1){if(paid)state.xp+=8;sfx("talk");cc.appendChild(el("p","gains",paid?"+8 XP":""));}
     else{state.en=Math.max(5,state.en-10);sfx("bad");cc.appendChild(el("p","err","-10 de energia"));}
     save();renderHead();
@@ -2039,9 +2044,9 @@ function startQuiz2(eco){
       var ei=ECOS.indexOf(eco);if(ei>=0)ECOS.splice(ei,1);
       burst(eco.px+8,eco.py+8,"#4a443a",16);burst(eco.px+8,eco.py+8,"#D2574A",6);sfx("ok");
       if(state.ecoDay.d!==today())state.ecoDay={d:today(),n:0};
-      var gx=state.ecoDay.n<12;if(gx){state.ecoDay.n++;state.xp+=15;earn(5);}
+      var gx=state.ecoDay.n<12,gm3=0;if(gx){state.ecoDay.n++;state.xp+=15;gm3=earn(5);}
       state.en=Math.min(100,state.en+5);
-      c.appendChild(el("p","gains",gx?"+15 XP · +5 DE ENERGIA · +5 MOEDAS":"SEM XP: VOCÊ JÁ TREINOU BASTANTE AQUI HOJE. AGORA É LÁ FORA."));
+      c.appendChild(el("p","gains",gx?"+15 XP · +5 DE ENERGIA · +"+gm3+" MOEDAS":"SEM XP: VOCÊ JÁ TREINOU BASTANTE AQUI HOJE. AGORA É LÁ FORA."));
     }else if(state.arts[4]&&state.shield!==today()){
       state.shield=today();c.appendChild(el("p","gains","O CARIMBO NÃO SEGUROU ESSA. SEM PERDA DE ENERGIA."));
     }else{
@@ -2104,20 +2109,17 @@ function questTalk(c){
 }
 /* ---------- tutorial: o guia mostra a tela, passo a passo ---------- */
 var TUT=[
- [null,"Eu sou {g}, o seu guia nestes sete dias. Antes de você sair andando, deixa eu te mostrar como a cidade funciona. Leva um minuto."],
+ [null,"Eu sou {g}, o seu guia nestes sete dias. Antes de você sair andando, deixa eu te mostrar como a cidade funciona. É rápido."],
+ [null,"A regra da cidade: aqui dentro ninguém bate nas Sombras. São sete, uma por dia, e cada uma te dá uma missão para a vida real. Você cumpre lá fora, volta, me conta, e eu julgo."],
+ ["#nav a[href='#desafio']","MISSÃO é o coração do jogo. Você abre, lê a missão do dia, cumpre na vida real e volta para me contar como foi. É o seu relato que move tudo aqui."],
  ["#pad","Para andar, use as setas. Se preferir, toque em qualquer ponto do mapa e você vai até lá sozinho."],
  ["#act","AGIR serve para tudo: falar com morador, entrar em porta acesa, abrir baú, descer em bueiro. Chegou perto, tocou."],
- ["#bars","Aqui ficam a sua energia, as moedas e o nível. Vacilo respondido errado tira energia. Cama, café e prato feito devolvem."],
+ ["#bars","Aqui ficam a sua energia, as moedas e o nível. Pela rua andam os Vacilos, sombras pequenas que te param com uma pergunta. Acertou, ganha moeda. Errou, perde energia."],
  ["#msg","Neste quadro eu falo com você. Ficou perdido? Leia aqui o que fazer agora."],
- ["#nav a[href='#desafio']","MISSÃO é o coração do jogo. Você abre, lê a missão do dia, cumpre na vida real e volta para me contar como foi. É o seu relato que move tudo aqui."],
- ["#nav a[href='#mentor']","Em GUIA você conversa comigo quando quiser. Dúvida sobre a missão ou uma situação que travou, é só perguntar."],
- ["#nav a[href='#jornada']","FICHA é o seu personagem: atributos, skills, cartas e o diário das batalhas."],
- ["#bag","Os artefatos e as dicas que você achar pela cidade aparecem aqui. O lápis abre as páginas soltas."],
+ ["#nav","Em GUIA você conversa comigo quando quiser. FICHA é o seu personagem, com atributos, skills e o que você achou pela cidade. ROUPA é o que você veste."],
  [null,"Toda porta acesa abre: pare na frente dela e toque em AGIR. O que tem em cima da porta diz o que é. Lá dentro, Vacilo não entra.","portas"],
- ["#bars","Moeda se ganha vencendo Vacilos, acertando nos encontros com moradores, abrindo gavetas e derrubando Sombras. O total aparece aqui, ao lado da energia."],
- [null,"Para comprar, entre num prédio de toldo e fale com o vendedor do balcão. Café e prato feito devolvem energia. Roupa e acessório sobem atributo e aparecem no boneco. Para trocar, toque em ROUPA.","banca"],
- [null,"A regra da cidade: aqui dentro ninguém bate nas Sombras. Cada uma tem uma missão para a vida real. Você cumpre lá fora, conta aqui, e eu julgo o golpe. Uma Sombra por dia."],
- [null,"Hoje é o Dia 0. Abra a MISSÃO e faça o reconhecimento. Depois explore: Vacilos te param com perguntas e morador com balão tem um encontro para você. Bora."]
+ [null,"Moeda se gasta na banca: entre num prédio de toldo e fale com o vendedor. Café e prato feito devolvem energia. Roupa e acessório sobem atributo e aparecem no boneco.","banca"],
+ [null,"{fim}"]
 ];
 /* desenhos de legenda do tutorial: os mesmos sinais que aparecem no mapa */
 function tutIcon(kind){
@@ -2149,9 +2151,17 @@ function tutPlace(){
   }else{ring.className="none";r=null;}
   var cw=card.offsetWidth,ch=card.offsetHeight,x=(W-cw)/2,y=(H-ch)/2;
   if(r){
-    if(W>H){x=(r.left+r.width/2>W/2)?Math.max(12,r.left-cw-18):Math.min(W-cw-12,r.right+18);y=Math.max(12,Math.min(H-ch-12,r.top+r.height/2-ch/2));
-      if(x<12||x+cw>W-12){x=(W-cw)/2;y=(r.top+r.height/2>H/2)?Math.max(12,r.top-ch-16):Math.min(H-ch-12,r.bottom+16);}}
-    else{x=(W-cw)/2;y=(r.top+r.height/2>H/2)?Math.max(12,r.top-ch-16):Math.min(H-ch-12,r.bottom+16);}
+    var cx=Math.max(12,Math.min(W-cw-12,r.left+r.width/2-cw/2)),cy=Math.max(12,Math.min(H-ch-12,r.top+r.height/2-ch/2));
+    var c4=[[r.right+18,cy],[r.left-cw-18,cy],[cx,r.bottom+16],[cx,r.top-ch-16]];
+    if(W<=H)c4=[c4[2],c4[3],c4[0],c4[1]];
+    else if(r.left+r.width/2>W/2)c4=[c4[1],c4[0],c4[2],c4[3]];
+    var best=null,bo=1e9;
+    c4.forEach(function(q){
+      var qx=Math.max(12,Math.min(W-cw-12,q[0])),qy=Math.max(12,Math.min(H-ch-12,q[1]));
+      var ox=Math.max(0,Math.min(qx+cw,r.right+6)-Math.max(qx,r.left-6)),oy=Math.max(0,Math.min(qy+ch,r.bottom+6)-Math.max(qy,r.top-6)),o=ox*oy;
+      if(o<bo){bo=o;best=[qx,qy];}
+    });
+    x=best[0];y=best[1];
   }
   card.style.left=Math.round(x)+"px";card.style.top=Math.round(y)+"px";
 }
@@ -2159,7 +2169,7 @@ function tutStep(){
   var st=TUT[tutI],card=$("tutCard"),g=guia();card.textContent="";
   var im=el("img");im.src="img/"+state.arq+".jpg";im.alt="";card.appendChild(im);
   var who=el("div","who",g.nome);who.appendChild(el("small",null,"TUTORIAL · "+(tutI+1)+" DE "+TUT.length));card.appendChild(who);
-  card.appendChild(el("p",null,st[1].replace("{g}",g.nome)));
+  card.appendChild(el("p",null,st[1].replace("{g}",g.nome).replace("{fim}",d0().status==="open"?"Hoje é o Dia 0. Abra a MISSÃO e faça o reconhecimento. Depois explore a cidade. Bora.":"É isso. Abra a MISSÃO para ver o que tem para hoje. Bora.")));
   if(st[2])card.appendChild(tutLegend(st[2]));
   var row=el("div","trow");
   row.appendChild(btn("linkbtn",tutI<TUT.length-1?"Pular tutorial":"",function(){endTut();}));
@@ -2167,15 +2177,17 @@ function tutStep(){
   row.appendChild(b);card.appendChild(row);
   tutPlace();b.focus({preventScroll:true});
 }
+function rotUp(){var r=$("rot");return !!r&&getComputedStyle(r).display!=="none";}
+function maybeTut(){if(running&&!tutOn&&!state.tut&&state.d0&&state.d0.status==="open"&&$("cer").hidden&&!rotUp())startTut();}
 function startTut(){
   if(tutOn)return;tutOn=true;tutI=0;P.path=[];P.target=null;pad=null;immune=performance.now()+1e9;
   $("tut").hidden=false;tutStep();
 }
 function endTut(){
   tutOn=false;$("tut").hidden=true;state.tut=1;save();immune=performance.now()+15000;
-  toast("ABRA A MISSÃO PARA COMEÇAR");
+  if(d0().status==="open")toast("ABRA A MISSÃO PARA COMEÇAR");
 }
-window.addEventListener("resize",function(){setTimeout(tutPlace,120);});
+window.addEventListener("resize",function(){setTimeout(function(){tutPlace();maybeTut();},160);});
 function intro(cb){
   var S=["Essa cidade tem uma mania esquisita.","Ela só enxerga quem ocupa o próprio lugar. O resto passa batido: ninguém lembra do rosto, da voz, do nome.","Você já passou batido muitas vezes. E toda vez que baixou a cabeça, engoliu a opinião ou disse sim querendo dizer não, uma Sombra engordou.","São sete, uma em cada bairro. O detalhe: aqui dentro ninguém bate nelas. Elas só apanham do que você faz lá fora, na vida real.","Pelas ruas tem Vacilos soltos, morador precisando de favor e coisa escondida em todo canto. Seu guia te espera. Bora."],i=0;
   var c=$("cer");c.className="";c.hidden=false;
@@ -2431,7 +2443,7 @@ function renderDayCore(){
         if(dead){
           var g=8+res.nota,xg=100+res.nota*10;
           state.days[n]={status:"ok",relato:txt,retorno:res.retorno,at:today(),tries:tries,nota:res.nota,clean:clean};
-          gain(PK[d.pilar],g);state.xp+=xg;earn(20);
+          gain(PK[d.pilar],g);state.xp+=xg;info.co=earn(20);
           state.skills[n]={uses:clean?2:0};
           info.kill=true;info.clean=clean;info.g=g;info.xp=xg;info.skill=d.skill;info.sl=skLevel(n);
           WEAR.forEach(function(w){if(w.day===n){eqS()[w.s]=w.k;info.rare=w.n;}});
@@ -2521,6 +2533,7 @@ function day0Card(){
   c.appendChild(el("h1","title gt",D0.titulo));
   if(z.status==="ok"){
     var v=el("div","verdict ok");v.appendChild(el("b",null,"RECONHECIMENTO ENTREGUE · "+guia().nome.toUpperCase()));var vp=el("p",null,z.retorno||"");vp.style.whiteSpace="pre-wrap";v.appendChild(vp);c.appendChild(v);
+    c.appendChild(el("p","gains","+60 XP · RECONHECIMENTO FEITO"));
     c.appendChild(el("span","step","A PRIMEIRA SOMBRA APARECE AMANHÃ"));
     c.appendChild(el("p","p","Hoje a cidade é sua: entre nas casas de porta acesa, fale com os moradores, ache as páginas soltas e encare os Vacilos. Amanhã, O Invisível te espera em "+DAYS[0].lugar+"."));
     var g0=el("a","btn ghost","Voltar ao mapa");g0.href="#jogo";c.appendChild(g0);
@@ -2536,7 +2549,7 @@ function day0Card(){
   var b=btn("btn","Entregar o reconhecimento",function(){
     var txt=ta.value.trim();er.hidden=true;
     if(txt.length<60){er.textContent="Curto demais. Conte pelo menos um momento de hoje: onde foi e o que você reparou em você.";er.hidden=false;return;}
-    b.disabled=true;cerJudging();
+    b.disabled=true;cerJudging("LÊ O SEU RECONHECIMENTO");
     judge0(txt).then(function(res){
       cerClose();
       if(!res.aprovado){b.disabled=false;er.textContent=res.retorno;er.hidden=false;return;}
@@ -2683,10 +2696,10 @@ function finalCard(){
 
 /* ---------- telas cheias ---------- */
 function cerClose(){$("cer").hidden=true;$("cer").textContent="";$("cer").className="";}
-function cerJudging(){
+function cerJudging(lbl){
   var c=$("cer");c.textContent="";c.hidden=false;
   c.appendChild(el("div","ring"));
-  c.appendChild(el("span","eyebrow",guia().nome.toUpperCase()+" JULGA O SEU GOLPE"));
+  c.appendChild(el("span","eyebrow",guia().nome.toUpperCase()+" "+(lbl||"JULGA O SEU GOLPE")));
   c.appendChild(el("p","muted","Relato entregue. Aguarde."));
   if(HOSTED){var cb=btn("btn ghost","Cancelar",function(){aiAbort("cancel");});cb.style.marginTop="18px";cb.style.visibility="hidden";c.appendChild(cb);setTimeout(function(){cb.style.visibility="";},8000);}
 }
@@ -2704,7 +2717,7 @@ function cerResult(n,before,found,info){
   if(info.kill){
     var rk=el("div","rank");var o=el("span","muted",RANK[before]+" ");o.style.cssText="font-size:.65em;text-decoration:line-through;margin-right:8px";rk.appendChild(o);rk.appendChild(el("span","gt",RANK[doneCount()]));Rr.appendChild(rk);
     Rr.appendChild(el("p","eyebrow","SKILL LIBERADA · "+info.skill.toUpperCase()+" · NV "+info.sl));
-    Rr.appendChild(el("p","gains","+"+info.g+" "+d.pilar.toUpperCase()+" · +"+info.xp+" XP"+(info.up?" · NÍVEL "+level():"")));
+    Rr.appendChild(el("p","gains","+"+info.g+" "+d.pilar.toUpperCase()+" · +"+info.xp+" XP"+(info.co?" · +"+info.co+" MOEDAS":"")+(info.up?" · NÍVEL "+level():"")));
     if(!info.clean)Rr.appendChild(el("p","hint","O dia conta, mas ela fugiu ferida e vai reforçar o chefão final. Golpe limpo exige nota 7 ou mais."));
   }else if(!info.miss){
     Rr.appendChild(el("p","gains","+"+info.xp+" XP"+(info.up?" · NÍVEL "+level():"")));
@@ -2777,18 +2790,23 @@ function renderChat(){
   var box=$("chat");box.textContent="";
   if(!state.chat.length){
     var n=Math.min(currentDay(),7);
-    addMsg("assistant",(state.nome||"Membro")+", você está no território "+ROM[n-1]+". Me diga onde está travando ou me conte como foi. Eu te mostro o próximo passo e te cobro por ele.");
+    var d0n=(state.d0||{}).status==="open"||((state.d0||{}).status==="ok"&&!d0ready());
+    addMsg("assistant",d0n?(state.nome||"Membro")+", hoje é o seu Dia 0, a chegada. Me pergunte o que quiser sobre o reconhecimento ou sobre como a cidade funciona.":(state.nome||"Membro")+", você está no território "+ROM[n-1]+". Me diga onde está travando ou me conte como foi. Eu te mostro o próximo passo e te cobro por ele.");
   }
   state.chat.forEach(function(m){addMsg(m.role,m.content);});
   var chips=$("chips");chips.textContent="";
-  if(!state.chat.length){["Estou com vergonha de fazer a missão de hoje","Não tive oportunidade hoje. E agora?","Fiz, mas pareceu forçado"].forEach(function(t){chips.appendChild(btn("chip",t,function(){$("chatIn").value=t;send();}));});}
+  if(!state.chat.length){(((state.d0||{}).status==="open"||((state.d0||{}).status==="ok"&&!d0ready()))?["O que eu escrevo no reconhecimento?","Como funciona a missão de cada dia?","O que eu faço na cidade hoje?"]:["Estou com vergonha de fazer a missão de hoje","Não tive oportunidade hoje. E agora?","Fiz, mas pareceu forçado"]).forEach(function(t){chips.appendChild(btn("chip",t,function(){$("chatIn").value=t;send();}));});}
   renderQuota();
 }
 function contexto(){
   var n=Math.min(currentDay(),7),d=DAYS[n-1],s="Nome do aluno: "+(state.nome||"não informado")+". Ponto fraco declarado: "+guia().pilar+". Patente atual: "+RANK[doneCount()]+". "+(state.attr?"Atributos (Dia 1 para hoje): Presença "+state.attr0.p+" para "+state.attr.p+", Postura "+state.attr0.po+" para "+state.attr.po+", Posicionamento "+state.attr0.ps+" para "+state.attr.ps+". ":"")+"Venceu "+doneCount()+" de 7 Sombras. ";
-  if(currentDay()>7)s+="Ele já completou o desafio.";
+  var z0=state.d0||{};
+  if(z0.status==="open")s+="Hoje é o Dia 0 dele, a chegada. Ainda não há Sombra. A missão de hoje é o reconhecimento: "+D0.missao+" Ele ainda não entregou. Ajude com essa missão e não fale das Sombras dos próximos dias.";
+  else if(z0.status==="ok"&&!d0ready())s+="Hoje é o Dia 0 dele, a chegada. Ele já entregou o reconhecimento e a primeira Sombra só aparece amanhã. Hoje ele pode explorar a cidade.";
+  else if(currentDay()>7)s+="Ele já completou o desafio.";
   else if(!state.open[n]&&!rec(n).status)s+="Ele ainda não entrou no território "+n+", então ainda não viu a Sombra nem a missão. Não revele: mande ele entrar no território.";
   else s+="Está no Dia "+n+", território "+d.lugar+", enfrentando a Sombra "+d.sombra+" ("+d.pilar+"). Missão do dia: "+d.missao+" Versão mínima: "+d.minimo;
+  if(z0.relato)s+="\nReconhecimento do Dia 0: "+String(z0.relato).slice(0,500);
   for(var i=1;i<=7;i++){var r=rec(i);if(r.relato)s+="\nRelato do Dia "+i+" ("+(r.status==="back"?"devolvido":"aprovado")+"): "+r.relato.slice(0,500);}
   return s;
 }
@@ -2882,7 +2900,7 @@ function show(v){
   renderHead();running=game;musSync();
   if(game){
     fit();renderDayCore();fillEcos();startLoop();
-    if(!state.tut&&state.d0&&state.d0.status==="open"&&$("cer").hidden)setTimeout(function(){if(running&&!state.tut&&$("cer").hidden)startTut();},700);
+    setTimeout(maybeTut,700);
     if(state.d0&&state.d0.status==="ok"&&!state.d0.seen&&d0ready()){state.d0.seen=1;save();shake(600);sfx("crumble");toast("A PRIMEIRA SOMBRA APARECEU EM "+DAYS[0].lugar.toUpperCase());}
     var top=1;for(var kq=1;kq<=7;kq++)if(isOpen(kq))top=kq;
     if(top>(state.wallsSeen||1)){state.wallsSeen=top;save();shake(800);sfx("crumble");toast("O MURO PARA "+DAYS[top-1].lugar.toUpperCase()+" SE DESFEZ");}
@@ -2898,7 +2916,7 @@ function route(){
 $("sheetX").onclick=function(){location.hash="jogo";};
 $("main").addEventListener("scroll",function(){$("toTop").hidden=$("main").scrollTop<260;},{passive:true});
 $("toTop").onclick=function(){try{$("main").scrollTo({top:0,behavior:"smooth"});}catch(e){$("main").scrollTop=0;}};
-$("rotSkip").addEventListener("click",function(){$("rot").classList.add("off");state.rotOk=true;save();});
+$("rotSkip").addEventListener("click",function(){$("rot").classList.add("off");state.rotOk=true;save();setTimeout(maybeTut,300);});
 if(state.rotOk)$("rot").classList.add("off");
 function instTip(){
   var sa=false;try{sa=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches;}catch(e){}

@@ -35,7 +35,7 @@ function tooMany(id, max) {
   return h.length > max;
 }
 // teto diário de chamadas de IA por comprador, gravado no Blobs
-const DAILY_AI = parseInt(process.env.DAILY_AI || "80", 10);
+const DAILY_AI = (() => { const n = parseInt(process.env.DAILY_AI || "80", 10); return Number.isFinite(n) && n > 0 ? n : 80; })();
 const usage = () => getStore({ name: "usage", consistency: "strong" });
 async function overDaily(email) {
   try {
@@ -74,20 +74,19 @@ async function login(body) {
 }
 
 // ---------- mural da cidade: só números e "Nº · arquétipo", nunca nome ou e-mail ----------
-const MURAL_MIN = parseInt(process.env.MURAL_MIN || "50", 10);
+const MURAL_MIN = (() => { const n = parseInt(process.env.MURAL_MIN || "50", 10); return Number.isFinite(n) && n > 0 ? n : 50; })();
 const mural = () => getStore({ name: "mural", consistency: "strong" });
 const hashOf = (email) => createHash("sha256").update("7s:" + email).digest("hex").slice(0, 16);
 function muralEntry(state) {
   if (!state || !state.pacto) return null;
   const days = state.days && typeof state.days === "object" ? state.days : {};
   let n = 0; for (let i = 1; i <= 7; i++) if (days[i] && days[i].status === "ok") n++;
-  const f = n === 7 && days[7] && /^\d{4}-\d{2}-\d{2}$/.test(String(days[7].at || "")) ? String(days[7].at) : "";
   const num = Math.max(0, Math.min(9999, parseInt(state.num, 10) || 0));
   const arq = ["aguia", "lobo", "leao"].includes(state.arq) ? state.arq : "";
-  return { n, f, num, arq };
+  return { n, f: "", num, arq };
 }
 function muralView(all, min, peek) {
-  const list = Object.values((all && all.p) || {});
+  const list = Object.values((all && all.p) || {}).filter((e) => e && typeof e === "object");
   const total = list.length, on = total >= min;
   if (!on && !peek) return { ok: true, on: false };
   const d = [0, 0, 0, 0, 0, 0, 0];
@@ -99,9 +98,19 @@ async function muralTouch(email, state) {
   try {
     const e = muralEntry(state); if (!e) return;
     const st = mural(), all = (await st.get("all", { type: "json" })) || { p: {} }, k = hashOf(email), cur = all.p[k];
+    // o progresso no mural nunca anda para trás, e a data de chegada é a do servidor, gravada uma vez só
+    if (cur) e.n = Math.max(e.n, cur.n || 0);
+    e.f = e.n === 7 ? ((cur && cur.f) || new Date().toISOString()) : "";
     if (cur && cur.n === e.n && cur.f === e.f && cur.num === e.num && cur.arq === e.arq) return;
     all.p[k] = e; await st.setJSON("all", all);
-  } catch (err) {}
+  } catch (err) { console.error("mural", String((err && err.message) || err).slice(0, 120)); }
+}
+// acesso revogado (reembolso ou bloqueio): sai do mural
+async function muralDrop(email) {
+  try {
+    const st = mural(), all = await st.get("all", { type: "json" }), k = hashOf(email);
+    if (all && all.p && all.p[k]) { delete all.p[k]; await st.setJSON("all", all); }
+  } catch (err) { console.error("mural", String((err && err.message) || err).slice(0, 120)); }
 }
 async function muralGet(body) {
   const a = await access(body, false);
@@ -202,8 +211,8 @@ async function kiwify(req, url) {
     const k = keyOf(email), cur = (await store.get(k, { type: "json" })) || { email, devices: [] };
     if (/refund|reembols|chargeback|chargedback|cancel/.test(what)) {
       cur.status = "revoked"; cur.revokedAt = new Date().toISOString(); action = "revoked";
-      await store.setJSON(k, cur);
-    } else if (/approved|aprovad|paid|pago|complete/.test(what)) {
+      await store.setJSON(k, cur); await muralDrop(email);
+    } else if (/(^|[^a-z])(approved|aprovad[a-z]*|paid|pago|completed?)([^a-z]|$)/.test(what)) {
       cur.status = "active"; cur.name = name || cur.name || ""; cur.order = order; cur.product = product; cur.at = cur.at || new Date().toISOString(); action = "granted";
       await store.setJSON(k, cur);
     }
@@ -235,6 +244,7 @@ async function admin(body) {
   else if (body.action === "reset_devices") { cur.devices = []; }
   else return json({ error: "bad_action" }, 400);
   await store.setJSON(k, cur);
+  if (body.action === "remove") await muralDrop(email);
   return json({ ok: true, email, status: cur.status, devices: (cur.devices || []).length });
 }
 
@@ -244,7 +254,11 @@ export default async (req, context) => {
   try {
     if (url.pathname === "/api/kiwify") return await kiwify(req, url);
     let body; try { body = await req.json(); } catch (e) { return json({ error: "bad_json" }, 400); }
+    if (!body || typeof body !== "object") return json({ error: "bad_json" }, 400);
     const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || "x";
+    // código de acesso errado: limite de tentativas em qualquer rota
+    if (body.code && !codeOk(body.code) && tooMany("c:" + ip, 20)) return json({ error: "rate_limited" }, 429);
+    if (url.pathname === "/api/mural" && tooMany("m:" + ip, 40)) return json({ error: "rate_limited" }, 429);
     if ((url.pathname === "/api/login" || (url.pathname === "/api/ai" && body.check)) && tooMany("l:" + ip, 20)) return json({ error: "rate_limited" }, 429);
     if (url.pathname === "/api/admin" && tooMany("a:" + ip, 30)) return json({ error: "rate_limited" }, 429);
     if (url.pathname === "/api/login") return await login(body);
