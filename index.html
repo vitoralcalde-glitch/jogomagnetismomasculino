@@ -343,6 +343,8 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
 .verdict.ok b{color:var(--ok)}.verdict.ok{border-color:#3d5a45}
 .verdict.back b{color:var(--warn)}.verdict.back{border-color:#6b4a30}
 .verdict p{margin:0;white-space:pre-wrap}
+#toTop{position:fixed;right:14px;bottom:14px;z-index:4;background:rgba(10,10,9,.92);border:1px solid var(--gold);color:var(--gold-hi);font:800 11px var(--body);letter-spacing:.16em;padding:11px 14px;border-radius:999px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#toTop[hidden]{display:none}
 .tasks{display:grid;gap:8px}
 .task{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:12px 14px;cursor:pointer}
 .task b{font-weight:600;display:block}
@@ -351,7 +353,7 @@ textarea:focus{border-color:var(--gold-soft);outline:none}
 .task.on{cursor:default}
 .task.on .ck{color:var(--ok);border-color:#3d5a45}
 </style>
-<div id="sheet" hidden><div class="sheethead"><strong id="sheetT"></strong><button class="btn ghost" id="sheetX" type="button">Voltar ao mapa</button></div><main id="main">
+<div id="sheet" hidden><div class="sheethead"><strong id="sheetT"></strong><button class="btn ghost" id="sheetX" type="button">Voltar ao mapa</button></div><button id="toTop" type="button" aria-label="Voltar ao topo" hidden>▲ TOPO</button><main id="main">
   <section class="view" id="v-rito" hidden><div class="wrap rito" id="ritoBox"></div></section>
 
   <section class="view" id="v-desafio" hidden><div class="wrap">
@@ -2571,6 +2573,8 @@ function route(){
   var h=(location.hash||"").replace("#","");if(h!=="mentor"&&h!=="jornada"&&h!=="desafio")h="game";show(h);
 }
 $("sheetX").onclick=function(){location.hash="jogo";};
+$("main").addEventListener("scroll",function(){$("toTop").hidden=$("main").scrollTop<260;},{passive:true});
+$("toTop").onclick=function(){try{$("main").scrollTo({top:0,behavior:"smooth"});}catch(e){$("main").scrollTop=0;}};
 $("rotSkip").addEventListener("click",function(){$("rot").classList.add("off");state.rotOk=true;save();});
 if(state.rotOk)$("rot").classList.add("off");
 function instTip(){
