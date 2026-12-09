@@ -1,4 +1,4 @@
-# Desafio 7 Dias de Magnetismo
+# 7 Sombras
 
 Jogo no navegador (um arquivo só, `index.html`) com a IA rodando por uma função do Netlify.
 
