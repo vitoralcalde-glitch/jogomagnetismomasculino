@@ -2315,8 +2315,8 @@ function renderRito(){
   if(HOSTED&&!state.codeOk){
     var lg=el("img");lg.src="logo.png";lg.alt="7 Sombras";lg.style.cssText="width:min(300px,80%);height:auto;margin:0 auto 6px;display:block";c.appendChild(lg);
     c.appendChild(el("span","eyebrow","ACESSO"));
-    c.appendChild(el("h1","title gt","Entre com o e-mail da compra"));
-    c.appendChild(el("p","lead","Use o mesmo e-mail que você usou para comprar. É ele que abre a cidade."));
+    var h9=el("h1","title gt");h9.innerHTML='Entre com o <span style="white-space:nowrap">e-mail</span> da compra';c.appendChild(h9);
+    var l9=el("p","lead");l9.innerHTML='Use o mesmo <span style="white-space:nowrap">e-mail</span> que você usou para comprar. É ele que abre a cidade.';c.appendChild(l9);
     var lc=el("label","step","E-MAIL DA COMPRA");lc.htmlFor="code";c.appendChild(lc);
     var ic=el("input");ic.id="code";ic.type="email";ic.inputMode="email";ic.maxLength=160;ic.autocomplete="email";ic.autocapitalize="off";ic.spellcheck=false;if(state.email)ic.value=state.email;c.appendChild(ic);
     var ec=el("p","err");ec.hidden=true;c.appendChild(ec);
