@@ -282,9 +282,9 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .top .count{display:none}
   .who small{font-size:8.5px;letter-spacing:.08em}
   .who strong{font-size:14px}
-  #nav{top:auto;bottom:50px;right:8px;left:auto;width:160px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  #nav{top:auto;bottom:50px;right:8px;left:auto;width:160px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
   #nav[hidden]{display:none}
-  #nav a{padding:9px 2px;font-size:9px;letter-spacing:.08em}
+  #nav a{padding:9px 1px;font-size:8px;letter-spacing:.03em}
   #act{right:8px;bottom:6px;width:160px;height:38px;border-radius:4px}
   #pad{left:20px;bottom:6px;width:126px;height:126px}
   #frz{right:186px;bottom:8px}
@@ -534,6 +534,7 @@ nav a{padding:10px 10px;text-align:center;text-decoration:none;color:var(--gold)
   <a href="#desafio">MISSÃO</a>
   <a href="#mentor">GUIA</a>
   <a href="#jornada">FICHA</a>
+  <a href="#jogo" id="navEq" role="button">ROUPA</a>
 </nav>
 <div id="cer" role="dialog" aria-modal="true" aria-live="polite" hidden></div>
 <div id="tut" hidden><div id="tutRing"></div><div id="tutCard" role="dialog" aria-live="polite"></div></div>
@@ -1145,6 +1146,7 @@ function shopBuy(it){
   else if(it.k==="pag"){var f=shopFree(),ix=f[(IN?IN.h:7)%f.length];state.hn=state.hn||{};state.hn["loja:"+ix]=ix+1;state.xp+=10;save();renderHead();bigCard("DICA COMPRADA","✎","Página avulsa","“"+ITIPS[ix]+"”","+10 XP");return;}
   save();renderHead();sfx("pick");shopOpen(it.n.toUpperCase()+" · COMPRADO","b");
 }
+$("navEq").addEventListener("click",function(e){e.preventDefault();if(!state.pacto||tutOn)return;if(location.hash!=="#jogo"&&location.hash!=="#jornada")location.hash="jogo";equipOpen();});
 var shopTab="b";
 function shopOpen(msg,tab){
   if(tab)shopTab=tab;
@@ -2046,7 +2048,7 @@ var TUT=[
  ["#bag","Os artefatos e as dicas que você achar pela cidade aparecem aqui. O lápis abre as páginas soltas."],
  [null,"Toda porta acesa abre: pare na frente dela e toque em AGIR. O que tem em cima da porta diz o que é. Lá dentro, Vacilo não entra.","portas"],
  ["#bars","Moeda se ganha vencendo Vacilos, acertando nos encontros com moradores, abrindo gavetas e derrubando Sombras. O total aparece aqui, ao lado da energia."],
- [null,"Para comprar, entre num prédio de toldo e fale com o vendedor do balcão. Café e prato feito devolvem energia. Roupa e acessório sobem atributo e aparecem no boneco. Para trocar, toque nele.","banca"],
+ [null,"Para comprar, entre num prédio de toldo e fale com o vendedor do balcão. Café e prato feito devolvem energia. Roupa e acessório sobem atributo e aparecem no boneco. Para trocar, toque em ROUPA.","banca"],
  [null,"A regra da cidade: aqui dentro ninguém bate nas Sombras. Cada uma tem uma missão para a vida real. Você cumpre lá fora, conta aqui, e eu julgo o golpe. Uma Sombra por dia."],
  [null,"Hoje é o Dia 0. Abra a MISSÃO e faça o reconhecimento. Depois explore: Vacilos te param com perguntas e morador com balão tem um encontro para você. Bora."]
 ];
