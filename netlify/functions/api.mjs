@@ -27,6 +27,25 @@ function limited(id) {
   return h.length > 40;
 }
 
+// limite de tentativas de entrada e de painel, por IP
+const tries = new Map();
+function tooMany(id, max) {
+  const now = Date.now(), h = (tries.get(id) || []).filter((x) => now - x < 600000);
+  h.push(now); tries.set(id, h); if (tries.size > 5000) tries.clear();
+  return h.length > max;
+}
+// teto diário de chamadas de IA por comprador, gravado no Blobs
+const DAILY_AI = parseInt(process.env.DAILY_AI || "80", 10);
+const usage = () => getStore({ name: "usage", consistency: "strong" });
+async function overDaily(email) {
+  try {
+    const k = keyOf(email) + "_" + new Date().toISOString().slice(0, 10), st = usage();
+    const cur = (await st.get(k, { type: "json" })) || { n: 0 };
+    if (cur.n >= DAILY_AI) return true;
+    cur.n += 1; await st.setJSON(k, cur); return false;
+  } catch (e) { return false; }
+}
+
 // Confere se quem chama tem acesso: código de teste (ACCESS_CODE) ou e-mail de comprador ativo.
 async function access(body, register) {
   if (codeOk(body.code)) return { ok: true, admin: true };
@@ -67,6 +86,7 @@ async function ai(body, req, context) {
   if (!a.ok) return json({ error: a.error }, a.status);
   const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || "x";
   if (limited(a.email || ip)) return json({ error: "rate_limited" }, 429);
+  if (a.email && (await overDaily(a.email))) return json({ error: "rate_limited" }, 429);
   const prompt = String(body.prompt || "").slice(0, 12000);
   if (!prompt) return json({ error: "empty" }, 400);
   const key = process.env.ANTHROPIC_API_KEY;
@@ -175,6 +195,9 @@ export default async (req, context) => {
   try {
     if (url.pathname === "/api/kiwify") return await kiwify(req, url);
     let body; try { body = await req.json(); } catch (e) { return json({ error: "bad_json" }, 400); }
+    const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || "x";
+    if ((url.pathname === "/api/login" || (url.pathname === "/api/ai" && body.check)) && tooMany("l:" + ip, 20)) return json({ error: "rate_limited" }, 429);
+    if (url.pathname === "/api/admin" && tooMany("a:" + ip, 30)) return json({ error: "rate_limited" }, 429);
     if (url.pathname === "/api/login") return await login(body);
     if (url.pathname === "/api/save") return await saveProgress(body);
     if (url.pathname === "/api/admin") return await admin(body);
