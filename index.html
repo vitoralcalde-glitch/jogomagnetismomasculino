@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="7 Sombras">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <style>
@@ -1694,7 +1695,8 @@ function renderRito(){
   var box=$("ritoBox");box.textContent="";
   var c=el("div","card gold in"),s=rito.step;
   if(HOSTED&&!state.codeOk){
-    c.appendChild(el("span","eyebrow","7 SOMBRAS · ACESSO"));
+    var lg=el("img");lg.src="logo.png";lg.alt="7 Sombras";lg.style.cssText="width:min(300px,80%);height:auto;margin:0 auto 6px;display:block";c.appendChild(lg);
+    c.appendChild(el("span","eyebrow","ACESSO"));
     c.appendChild(el("h1","title gt","Entre com o e-mail da compra"));
     c.appendChild(el("p","lead","Use o mesmo e-mail que você usou para comprar. É ele que abre a cidade."));
     var lc=el("label","step","E-MAIL DA COMPRA");lc.htmlFor="code";c.appendChild(lc);
