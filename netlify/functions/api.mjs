@@ -92,15 +92,23 @@ async function ai(body, req, context) {
   if (!prompt) return json({ error: "empty" }, 400);
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return json({ error: "no_key" }, 500);
-  const call = (version) =>
+  // O pensamento do modelo conta no limite de tokens. Pedimos sem pensamento e, se o modelo
+  // não aceitar esse pedido (400), tentamos de novo no padrão, com folga para ele pensar e responder.
+  const call = (version, extra, max) =>
     fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": version },
-      body: JSON.stringify({ model: process.env.AI_MODEL || "claude-haiku-5-5", max_tokens: 1000, messages: [{ role: "user", content: prompt }] }),
+      body: JSON.stringify(Object.assign({ model: process.env.AI_MODEL || "claude-haiku-5-5", max_tokens: max || 4000, messages: [{ role: "user", content: prompt }] }, extra || {})),
     });
+  const ver = process.env.ANTHROPIC_VERSION || "2026-10-21";
+  const textOf = (data) => {
+    if (Array.isArray(data.content)) return data.content.filter((c) => c && c.type === "text").map((c) => c.text).join("");
+    return typeof data.content === "string" ? data.content : "";
+  };
   let r;
   try {
-    r = await call(process.env.ANTHROPIC_VERSION || "2026-10-21");
+    r = await call(ver, { thinking: { type: "disabled" } });
+    if (r.status === 400) r = await call(ver);
     if (r.status === 400 && !process.env.ANTHROPIC_VERSION) r = await call("2023-06-01");
   } catch (e) {
     return json({ error: "network", detail: String((e && e.message) || e).slice(0, 160) }, 502);
@@ -112,11 +120,13 @@ async function ai(body, req, context) {
     try { const e = await r.json(); detail = String((e.error && e.error.type + ": " + e.error.message) || "").slice(0, 200); } catch (e) {}
     return json({ error: "upstream", status: r.status, detail }, 502);
   }
-  const data = await r.json();
-  let text = "";
-  if (Array.isArray(data.content)) text = data.content.filter((c) => c && c.type === "text").map((c) => c.text).join("");
-  else if (typeof data.content === "string") text = data.content;
-  if (!text) return json({ error: "empty_reply", detail: JSON.stringify(data).slice(0, 200) }, 502);
+  let data = await r.json();
+  let text = textOf(data);
+  if (!text && data.stop_reason === "max_tokens") {
+    // o limite acabou antes do texto: uma única nova tentativa, com mais folga
+    try { const r2 = await call(ver, null, 8000); if (r2.ok) { data = await r2.json(); text = textOf(data); } } catch (e) {}
+  }
+  if (!text) return json({ error: "empty_reply", detail: "stop: " + String(data.stop_reason || "") }, 502);
   return json({ text });
 }
 
