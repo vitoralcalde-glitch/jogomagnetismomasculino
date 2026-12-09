@@ -1139,6 +1139,10 @@ function PLs(){
   if(!PLC[k]){var p={h:"#1c1714",s:"#d3a680",e:"#141210",p:"#1b1b22",b:"#090909"},q=PALC[k];p.c=q.c;p.g=q.g;p.w=q.w;PLC[k]=LEGS.map(function(l){return mk(BODY.concat(l),p);});}
   return PLC[k];
 }
+var BODYF=BODY.slice();BODYF[3]="..hsessesh..";BODYF[4]="..hsssssh..";BODYF[5]="..hhsssshh..";BODYF[6]="..hcgwwgch..";
+var CITV=[mk(BODY.concat(LEGS[0]),{h:"#3a2a1c",s:"#b08a6a",e:"#141210",c:"#2f4a6b",g:"#3b5c82",w:"#d8d2c2",p:"#232325",b:"#0a0a0a"}),mk(BODYF.concat(LEGS[0]),{h:"#5a3320",s:"#c49a7a",e:"#141210",c:"#7a2f3a",g:"#93394a",w:"#e6dfd0",p:"#2a2230",b:"#0a0a0a"}),mk(BODY.concat(LEGS[0]),{h:"#1a1816",s:"#8a6a50",e:"#141210",c:"#3d6b47",g:"#4f8459",w:"#d8d2c2",p:"#2a2826",b:"#0a0a0a"}),mk(BODYF.concat(LEGS[0]),{h:"#1c1410",s:"#a07a5c",e:"#141210",c:"#8E7636",g:"#a88c44",w:"#ece7dc",p:"#232325",b:"#0a0a0a"})];
+function citV(c){return ((c.hx*7+c.hy*13)%4+4)%4;}
+function citF(c){return citV(c)%2===1;}
 var CIT=mk(BODY.concat(LEGS[0]),{h:"#2a2826",s:"#9a8f84",e:"#141210",c:"#3d3b39",g:"#4a4846",w:"#55524e",p:"#232325",b:"#0a0a0a"});
 var NPC=mk(BODY.concat(LEGS[0]),{h:"#8E7636",s:"#F1DA8A",e:"#3a2f10",c:"#C9A84C",g:"#F1DA8A",w:"#8E7636",p:"#8E7636",b:"#6f5a26"});
 var SOMB=mk(["....oooo....","...okkkko...","..okkkkkko..","..okrkkrko..","..okkkkkko..","...okkkko...","..ookkkkoo..",".okkkkkkkko.","okkkkkkkkkko","okkkkkkkkkko","okkkkkkkkkko","okkkkkkkkkko",".okkkkkkkko.",".okk.kk.kko.","..ok.kk.ko..","..o..oo..o.."],{o:"#6b5a2a",k:"#0b0a09",r:"#D2574A"});
@@ -1285,8 +1289,9 @@ function goTo(tx,ty){
 function meet(k){
   if(!state.open[k]&&!rec(k).status){state.open[k]=true;save();toast("SOMBRA · "+DAYS[k-1].sombra.toUpperCase());renderDayCore();renderRows();}
 }
-function talk(c){
+function talk(c,skip){
   var k=c.k,txt;
+  if(!skip&&encFor(c)){startEnc(c);return;}
   if(c.t===0)txt=LORE[(k-1)*2];
   else if(c.t===1)txt=questTalk(c);
   else if(c.t===2){
@@ -1297,7 +1302,65 @@ function talk(c){
     var left=0;NOTES.forEach(function(n,ix){if(n.k===k&&!state.notes[ix])left++;});
     txt=left?"Ainda tem "+left+(left>1?" páginas soltas":" página solta")+" neste bairro. Olhe nos quintais, nas praças e entre as casas.":"Você já achou todas as páginas deste bairro.";
   }
-  $("msgWho").textContent="MORADOR · "+DAYS[k-1].lugar.toUpperCase();$("msgT").textContent=txt;if(c.t!==1){toast("MORADOR");sfx("talk");}
+  $("msgWho").textContent=(citF(c)?"MORADORA · ":"MORADOR · ")+DAYS[k-1].lugar.toUpperCase();$("msgT").textContent=txt;if(c.t!==1){toast("MORADOR");sfx("talk");}
+}
+/* ---------- encontros: cenas com moradores e moradoras ---------- */
+var ENC=[
+ {p:"p",g:"f",w:"A atendente da padaria",t:"Você chega no balcão mexendo no celular. Ela diz bom dia.",o:["Guardar o celular, olhar para ela e responder bom dia","Responder bom dia sem tirar o olho da tela","Acenar com a cabeça e apontar o pão"],r:["Ela sorri e pergunta se é o de sempre. Dois segundos de atenção e você deixou de ser mais um na fila.","Ela te atende, mas nem registra o seu rosto. Você esteve ali e não esteve.","Deu para comprar o pão. Para ser lembrado, não."]},
+ {p:"p",g:"m",w:"O porteiro do prédio",t:"Você passa pela portaria todo dia e nunca soube o nome dele. Hoje ele está na porta.",o:["Parar, olhar, cumprimentar e perguntar o nome dele","Soltar um “e aí” sem diminuir o passo","Fingir que está no telefone"],r:["Ele abre um sorriso e diz o nome. Amanhã ele te chama pelo seu. Presença começa em quem a maioria atravessa sem ver.","Ele responde, mas você continua sendo o morador sem nome. E ele, o porteiro sem nome.","Ele percebeu. Todo mundo percebe quando alguém foge de um bom dia."]},
+ {p:"p",g:"f",w:"Uma colega nova no trabalho",t:"Ela está te contando como foi o primeiro dia. No meio da história, vibra uma notificação no seu bolso.",o:["Deixar vibrar e seguir olhando para ela até o fim da frase","Dar uma olhadinha rápida no celular e voltar","Pegar o celular e dizer “pode falar, estou ouvindo”"],r:["Ela termina a história e agradece a atenção. Quem escuta até o fim vira a pessoa com quem dá vontade de falar.","Foram dois segundos, mas ela perdeu o fio e encurtou a história.","Ela parou de contar. Ninguém acredita em “estou ouvindo” dito para uma tela."]},
+ {p:"p",g:"m",w:"Um conhecido na rua",t:"Ele te apresenta a um amigo. Você estende a mão.",o:["Aperto firme, olho no olho, repetindo o nome do sujeito","Apertar a mão olhando para o lado","Aperto mole e um “prazer” para dentro"],r:["O sujeito repete o seu nome de volta. Três segundos bem feitos e você ficou na memória dele.","O aperto foi bom, mas o olhar disse que você queria estar em outro lugar.","Ele já esqueceu o seu nome. Sua mão chegou, você não."]},
+ {p:"p",g:"x",w:"Uma roda de conversa",t:"Você chega numa roda de cinco pessoas que já estão conversando.",o:["Parar um passo antes, esperar uma pausa e cumprimentar todos olhando em volta","Ficar atrás de alguém, esperando ser notado","Entrar falando alto para marcar presença"],r:["A roda abre espaço e alguém te inclui no assunto. Quem chega com calma é recebido.","Você ficou cinco minutos de pé, de fora. Ninguém te excluiu. Você só não entrou.","Todos pararam de falar, mas pelo motivo errado. Volume não é presença."]},
+ {p:"p",g:"f",w:"Uma mulher na fila da banca",t:"Ela comenta em voz alta que a fila hoje está parada. Não falou com ninguém em especial.",o:["Virar, olhar para ela e responder com leveza sobre a fila","Fingir que não ouviu","Emendar um elogio à aparência dela"],r:["Vocês trocam três frases e riem da demora. Conversa boa começa pelo que está na frente dos dois.","A fila andou e a chance passou. Não era nada demais, e era exatamente por isso que valia treinar.","Ela só tinha comentado da fila. O elogio fora de hora fez a conversa acabar ali."]},
+ {p:"p",g:"m",w:"O barbeiro",t:"Ele pergunta como você quer o corte. Você não tinha pensado nisso.",o:["Respirar, pensar dois segundos e dizer com clareza o que quer","Começar a explicar, se enrolar e pedir desculpa","Responder “tanto faz, faz aí”"],r:["Ele entende de primeira e capricha. Dois segundos de silêncio valem mais que uma resposta apressada.","Ele acabou decidindo por você. Pedir desculpa por não saber só te deixou menor na cadeira.","Você saiu com o corte que ele quis. Quem diz tanto faz entrega a decisão."]},
+ {p:"p",g:"f",w:"A recepcionista",t:"Você chega para uma reunião. Ela pergunta o seu nome e com quem vai falar.",o:["Dizer nome e sobrenome, devagar, e com quem é a reunião","Falar o nome correndo, e ela pedir para repetir","Mostrar a tela do celular com o convite, sem falar nada"],r:["Ela anota de primeira e te anuncia com o nome certo. Você já entrou na reunião antes de entrar na sala.","Você repetiu três vezes. Quem corre no próprio nome ensina os outros a não guardar.","Ela leu, liberou e não ouviu a sua voz. Você entrou como um convite, não como uma pessoa."]},
+ {p:"po",g:"m",w:"Um colega de trabalho",t:"Ele te corta no meio da frase pela segunda vez na mesma reunião.",o:["Dizer com calma “só um instante, quero concluir” e concluir","Parar de falar e deixar para lá","Subir o tom e cortar ele de volta"],r:["Ele para, você termina, a reunião segue. Ninguém achou grosseria. Acharam firmeza.","Sua ideia ficou pela metade, e ele aprendeu que pode cortar de novo.","Agora o assunto da reunião é a discussão de vocês dois, e a sua ideia sumiu."]},
+ {p:"po",g:"f",w:"Uma amiga",t:"Ela pede para você cobrir um compromisso dela no sábado. É a terceira vez no mês, e você já tinha planos.",o:["Dizer “esse sábado eu não posso”, sem inventar desculpa","Aceitar e desmarcar os seus planos","Inventar uma doença para escapar"],r:["Ela diz “tudo bem” e resolve de outro jeito. A amizade continua, e o seu sábado também.","Você foi. E passou o sábado inteiro ressentido com ela, quando o sim foi seu.","Funcionou hoje. Mas agora você precisa lembrar da mentira, e ela vai pedir de novo."]},
+ {p:"po",g:"m",w:"Um motorista",t:"Ele buzina e gesticula para você no trânsito, sem motivo.",o:["Respirar, manter a direção e seguir o seu caminho","Seguir, mas ficar remoendo aquilo o resto do dia","Devolver o gesto e acelerar"],r:["Trinta segundos depois ele sumiu da sua vida. Quem não reage escolhe onde gasta a energia.","Ele foi embora, mas você o levou junto no banco do carona até a noite.","Agora são dois nervosos no trânsito. Qualquer um aperta o seu botão."]},
+ {p:"po",g:"f",w:"Uma cliente",t:"Ela reclama em tom alto de um atraso que não foi culpa sua.",o:["Ouvir até o fim, respirar e responder baixo com o que dá para resolver","Pedir desculpa cinco vezes seguidas","Se justificar falando por cima dela"],r:["O tom dela baixa junto com o seu. Quem fica calmo define o volume da conversa.","Ela continuou brava, e agora acha que a culpa era sua mesmo.","Virou disputa de quem fala mais alto. Ninguém ouviu ninguém."]},
+ {p:"po",g:"m",w:"Seu chefe",t:"Sexta, fim do dia. Ele pede “só uma coisinha” que você sabe que leva três horas.",o:["Dizer o tempo real e propor entregar na segunda cedo","Aceitar e ficar até tarde, de novo","Dizer que sim e entregar malfeito de propósito"],r:["Ele pensa um segundo e diz que segunda serve. Você deu um prazo, não uma desculpa.","Você entregou. E ensinou que a sua sexta à noite está sempre disponível.","Ele percebeu a qualidade, não o recado. Limite que não é dito não existe."]},
+ {p:"po",g:"f",w:"Sua irmã",t:"Num almoço de família, ela faz uma piada sobre você na frente de todo mundo.",o:["Sorrir, esperar três segundos e responder curto, sem atacar","Rir junto, sem graça, e engolir","Devolver com uma piada mais pesada sobre ela"],r:["A mesa ri com você, não de você. Três segundos tiraram a reação e deixaram a resposta.","Passou. Mas ficou atravessado, e na próxima a piada vem maior.","O almoço azedou. Você ganhou a piada e perdeu a mesa."]},
+ {p:"po",g:"m",w:"Um vendedor",t:"Ele insiste pela terceira vez num plano que você já disse que não quer.",o:["Repetir “não, obrigado” no mesmo tom e encerrar","Aceitar só para ele parar","Se irritar e levantar a voz"],r:["Ele agradece e desliga. O mesmo não, no mesmo tom, encerra melhor que qualquer explicação.","Ele parou. E você vai pagar todo mês por não ter sustentado uma palavra.","Ele continuou calmo e você saiu como o descontrolado da ligação."]},
+ {p:"po",g:"x",w:"Um grupo de mensagens",t:"Chega uma mensagem atravessada para você, na frente de todos do grupo.",o:["Ler, largar o celular e responder depois, em uma frase","Sair do grupo sem dizer nada","Responder na hora, com um parágrafo"],r:["Uma hora depois, a sua frase curta encerra o assunto. Quem espera responde. Quem corre reage.","Você saiu, e a mensagem ficou lá, sem resposta, falando por você.","Viraram quarenta mensagens. A primeira nem era tão grave."]},
+ {p:"ps",g:"m",w:"Um colega",t:"Na reunião, perguntam o que o grupo acha da proposta. Silêncio.",o:["Falar primeiro, em uma frase, o que você pensa","Dizer “talvez seja besteira, mas” e falar baixinho","Esperar alguém falar para concordar"],r:["A conversa passa a girar em torno do que você disse. Quem chega primeiro escolhe o assunto.","A ideia era boa, mas você mesmo avisou que era besteira. Acreditaram em você.","Outro falou o que você pensava. Agora a ideia é dele."]},
+ {p:"ps",g:"f",w:"Uma colega",t:"Ela apresenta como dela uma ideia que você deu na semana passada.",o:["Dizer com calma “que bom que avançou, eu propus isso na terça e posso detalhar”","Ficar quieto e reclamar depois no corredor","Acusar ela na frente de todos"],r:["Ela confirma, e o gestor te pede o detalhe. Você se posicionou sem diminuir ninguém.","No corredor todo mundo concordou com você. Na ata, a ideia é dela.","Você tinha razão e perdeu a sala. O jeito apagou o fato."]},
+ {p:"ps",g:"m",w:"Um amigo",t:"A turma não decide onde vai ser o encontro de sábado. A conversa roda há meia hora.",o:["Propor lugar, dia e hora e perguntar quem topa","Dizer “por mim tanto faz”","Sair da conversa e esperar decidirem"],r:["Em dois minutos está marcado. Conduzir quase sempre é só ser o primeiro a propor.","Mais meia hora de conversa. Tanto faz não ajuda ninguém a decidir.","Decidiram sem você, num lugar que você não gosta."]},
+ {p:"ps",g:"f",w:"Uma mulher numa livraria",t:"Vocês pegam o mesmo livro da prateleira ao mesmo tempo. Ela ri.",o:["Rir junto, entregar o livro e perguntar o que ela achou do autor","Pedir desculpa três vezes e sair de perto","Soltar uma cantada decorada"],r:["Ela conta do último que leu e a conversa anda sozinha. Você não precisou de roteiro, só de interesse de verdade.","Não havia nada para desculpar. Você transformou um acaso bom num constrangimento.","Ela agradeceu, pegou outro livro e foi para o caixa. Roteiro pronto não conversa com ninguém."]},
+ {p:"ps",g:"m",w:"Seu gestor",t:"Avaliação do semestre. Ele pergunta o que você acha que merece.",o:["Dizer com clareza o que entregou e o que espera","Responder “o que você achar justo”","Listar as falhas dos colegas"],r:["Ele anota e diz que vai defender o seu pedido. Ter valor e comunicar valor são coisas diferentes.","Ele achou justo o mínimo. Quem não se posiciona é posicionado.","Ele ficou sabendo dos outros, e nada de você. Fora que ninguém confia em quem entrega colega."]},
+ {p:"ps",g:"f",w:"A organizadora de um evento",t:"Ela pergunta quem pode apresentar o grupo em dois minutos.",o:["Levantar a mão e se oferecer","Apontar um colega","Olhar para o chão esperando outro se oferecer"],r:["Dois minutos depois, a sala inteira sabe o seu nome. Não era preciso ser o melhor, só o que foi.","Ele apresentou bem. Era a sua vaga, e você mesmo entregou.","Alguém foi. E você voltou para casa pensando no que teria dito."]},
+ {p:"ps",g:"m",w:"Um desconhecido num evento",t:"Você está sozinho, com um café na mão. Ele também.",o:["Ir até ele, se apresentar e perguntar o que o trouxe ali","Ficar mexendo no celular até alguém chegar","Ir embora mais cedo"],r:["Ele também estava torcendo para alguém puxar assunto. Quase todo mundo está.","Ninguém chegou. O celular te protegeu do evento inteiro.","Você foi a um evento e não conheceu ninguém. O café era bom, pelo menos."]},
+ {p:"ps",g:"f",w:"Uma vizinha",t:"No elevador, ela comenta que alguém devia falar com o síndico sobre o barulho.",o:["Dizer que você fala, e combinar quando dá o retorno","Concordar que alguém devia falar","Dizer que não é problema seu"],r:["Na semana seguinte três vizinhos te agradecem. Quem assume o que todo mundo evita vira referência no prédio.","Vocês dois concordaram, e o barulho continua. “Alguém” nunca aparece.","Ela desceu um andar antes. O barulho também é seu, querendo ou não."]}
+];
+function encKey(c){return c.hx+","+c.hy;}
+function encDay(){if(!state.enc||state.enc.d!==today())state.enc={d:today(),k:{},n:0};return state.enc;}
+function encFor(c){return (c.t===0||c.t===3)&&!encDay().k[encKey(c)];}
+function startEnc(c){
+  var pil=PK[DAYS[c.k-1].pilar],gf=citF(c)?"f":"m",seen=state.eseen=state.eseen||{};
+  function pick(fn){return ENC.filter(function(e,ix){return !seen[ix]&&fn(e);});}
+  var pool=pick(function(e){return e.p===pil&&(e.g===gf||e.g==="x");});
+  if(!pool.length)pool=pick(function(e){return e.g===gf||e.g==="x";});
+  if(!pool.length){ENC.forEach(function(e,ix){if(e.g===gf||e.g==="x")delete seen[ix];});pool=pick(function(e){return e.g===gf||e.g==="x";});}
+  var e=pool[Math.floor(Math.random()*pool.length)],ei=ENC.indexOf(e),nome="";seen[ei]=1;PN.forEach(function(a){if(a[0]===e.p)nome=a[1];});
+  var order=[0,1,2].sort(function(){return Math.random()-.5;});
+  P.path=[];pad=null;sfx("talk");
+  var cc=$("cer");cc.textContent="";cc.className="";cc.hidden=false;
+  cc.appendChild(el("span","eyebrow","ENCONTRO · "+nome.toUpperCase()));
+  var wh=el("b",null,e.w);wh.style.cssText="font-family:var(--display);font-size:20px;color:var(--gold-hi)";cc.appendChild(wh);
+  cc.appendChild(el("p","qz",e.t));
+  var box=el("div","opts");box.style.maxWidth="520px";
+  order.forEach(function(ix){box.appendChild(btn("opt",e.o[ix],function(){finish(ix);}));});
+  cc.appendChild(box);
+  function finish(ix){
+    var d=encDay();d.k[encKey(c)]=1;var paid=d.n<8;d.n++;
+    cc.textContent="";
+    cc.appendChild(el("div","stampw "+(ix===2?"back":"ok"),ix===0?"MANDOU BEM":ix===1?"PASSOU RASO":"TRAVOU"));
+    cc.appendChild(el("p",null,e.r[ix]));
+    if(ix===0){if(paid){state.xp+=20;earn(5);if(state.attr)gain(e.p,1);}sfx("ok");cc.appendChild(el("p","gains",paid?"+20 XP · +5 MOEDAS · +1 "+nome.toUpperCase():"SEM XP: VOCÊ JÁ TREINOU BASTANTE AQUI HOJE. AGORA É LÁ FORA."));}
+    else if(ix===1){if(paid)state.xp+=8;sfx("talk");cc.appendChild(el("p","gains",paid?"+8 XP":""));}
+    else{state.en=Math.max(5,state.en-10);sfx("bad");cc.appendChild(el("p","err","-10 de energia"));}
+    save();renderHead();
+    var b=btn("btn","Continuar",function(){cerClose();talk(c,true);});cc.appendChild(b);b.focus({preventScroll:true});cc.scrollTop=0;
+  }
 }
 function interact(){
   var t=P.target;P.target=null;if(!t)return;
@@ -1403,7 +1466,8 @@ function draw(ts){
     }}
   }
   CITS.forEach(function(ct){
-    var X=Math.round(ct.px)-camX,Y=Math.round(ct.py)-camY;if(!on(X,Y))return;g.drawImage(CIT,X+2,Y);
+    var X=Math.round(ct.px)-camX,Y=Math.round(ct.py)-camY;if(!on(X,Y))return;g.drawImage(CITV[citV(ct)],X+2,Y);
+    if(encFor(ct)){g.fillStyle="#ece7dc";g.fillRect(X+4,Y-10+bob,8,5);g.fillRect(X+6,Y-5+bob,2,1);g.fillStyle="#141210";g.fillRect(X+5,Y-8+bob,1,1);g.fillRect(X+7,Y-8+bob,1,1);g.fillRect(X+9,Y-8+bob,1,1);}
     if(ct.t===1){var qs2=state.q[ct.k]||0;if(qs2===0||qs2===2){g.fillStyle=qs2===2?"#86B892":"#F1DA8A";if(qs2===0){g.fillRect(X+7,Y-9+bob,2,5);g.fillRect(X+7,Y-3+bob,2,2);}else{g.fillRect(X+5,Y-9+bob,5,1);g.fillRect(X+9,Y-8+bob,2,2);g.fillRect(X+7,Y-6+bob,2,2);g.fillRect(X+7,Y-3+bob,2,2);}}}
   });
   var frz=ts<freezeUntil;
