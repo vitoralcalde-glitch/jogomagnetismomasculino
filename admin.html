@@ -3,7 +3,7 @@
 <link rel="icon" href="favicon.png">
 <title>Painel · 7 Sombras</title>
 <style>
-body{margin:0;background:#0A0A09;color:#e9e4d8;font:16px/1.45 system-ui,sans-serif;padding:20px;max-width:560px;margin:0 auto}
+body{margin:0;background:#0A0A09;color:#e9e4d8;font:16px/1.45 system-ui,sans-serif;padding:20px;max-width:760px;margin:0 auto}
 h1{font-size:22px;color:#F1DA8A;margin:6px 0 2px}p{color:#9b9588;margin:0 0 14px;font-size:14px}
 label{display:block;font-size:11px;letter-spacing:.16em;color:#C9A84C;margin:14px 0 5px}
 input{width:100%;box-sizing:border-box;background:#14120d;border:1px solid #4a4130;color:#fff;padding:12px;font-size:16px;border-radius:4px}
@@ -11,7 +11,7 @@ input{width:100%;box-sizing:border-box;background:#14120d;border:1px solid #4a41
 button{background:#C9A84C;border:0;color:#14120d;font-weight:700;padding:13px 8px;border-radius:4px;font-size:14px;cursor:pointer}
 button.g{background:transparent;border:1px solid #4a4130;color:#C9A84C}
 #out{margin-top:18px;background:#14120d;border:1px solid #2e2a22;border-radius:4px;padding:12px;font-size:14px;white-space:pre-wrap;word-break:break-word;min-height:40px}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid #2e2a22}.ok{color:#86B892}.no{color:#D2574A}
+.tw{overflow-x:auto;margin-top:6px}table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px;word-break:normal;white-space:normal}th{white-space:nowrap}td{vertical-align:top}.dim{color:#9b9588;font-size:12px}.bar{height:4px;background:#2e2a22;border-radius:2px;margin:3px 0;width:70px}.bar i{display:block;height:100%;background:#C9A84C;border-radius:2px}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid #2e2a22}.ok{color:#86B892}.no{color:#D2574A}
 </style></head><body>
 <h1>Painel do jogo</h1><p>Liberar, bloquear e conferir quem tem acesso. Só funciona com a sua senha de administrador.</p>
 <label for="s">SENHA DE ADMINISTRADOR</label><input id="s" type="password" autocomplete="off">
@@ -32,9 +32,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
       if(j.error==="bad_email"){out.textContent="E-mail inválido.";return;}
       if(!j.ok){out.textContent="Erro: "+(j.error||st)+(j.detail?" · "+j.detail:"");return;}
       if(action!=="list"){out.textContent=j.email+"\nStatus: "+(j.status==="active"?"liberado":"bloqueado")+"\nAparelhos em uso: "+j.devices;return;}
-      var h="<b>"+j.buyers.length+" e-mail(s)</b><table><tr><th>E-mail</th><th>Status</th><th>Aparelhos</th><th>Origem</th></tr>";
-      j.buyers.forEach(function(b){h+="<tr><td>"+esc(b.email)+"</td><td class='"+(b.status==="active"?"ok":"no")+"'>"+(b.status==="active"?"liberado":"bloqueado")+"</td><td>"+esc(b.devices)+"</td><td>"+(b.manual?"manual":"compra")+"</td></tr>";});
-      h+="</table>";
+      var h="<b>"+j.buyers.length+" e-mail(s)</b><div class='tw'><table><tr><th>E-mail</th><th>Status</th><th>Personagem</th><th>Nível</th><th>Jogo</th><th>Aparelhos</th><th>Origem</th></tr>";
+      j.buyers.forEach(function(b){
+        var g=b.jogo,pers="<span class='dim'>não começou</span>",niv="-",jog="-";
+        if(g&&g.pacto){
+          pers=esc(g.arq||"-")+(g.nome?"<br><span class='dim'>"+esc(g.nome)+"</span>":"");
+          niv="<b>"+g.nivel+"</b> <span class='dim'>"+g.pctNivel+"%</span><div class='bar'><i style='width:"+g.pctNivel+"%'></i></div><span class='dim'>"+g.xp+" XP</span>";
+          jog="<b>"+g.pctJogo+"%</b> <span class='dim'>"+g.sombras+"/7</span><div class='bar'><i style='width:"+g.pctJogo+"%'></i></div><span class='dim'>"+esc(g.patente)+"</span>";
+        }else if(g){pers="<span class='dim'>no início</span>";}
+        h+="<tr><td>"+esc(b.email)+(g&&g.salvo?"<br><span class='dim'>visto "+new Date(g.salvo).toLocaleDateString("pt-BR")+"</span>":"")+"</td><td class='"+(b.status==="active"?"ok":"no")+"'>"+(b.status==="active"?"liberado":"bloqueado")+"</td><td>"+pers+"</td><td>"+niv+"</td><td>"+jog+"</td><td>"+esc(b.devices)+"</td><td>"+(b.manual?"manual":"compra")+"</td></tr>";
+      });
+      h+="</table></div><p style='margin-top:8px;font-size:12px'>Nível: % do caminho até o próximo nível (150 XP por nível). Jogo: Sombras vencidas de 7.</p>";
       if(j.last)h+="<p style='margin-top:12px'>Último aviso da Kiwify: "+esc(j.last.at)+"<br>evento: "+esc(j.last.event||"-")+" · status: "+esc(j.last.status||"-")+" · ação: "+esc(j.last.action)+" · e-mail reconhecido: "+(j.last.hasEmail?"sim":"não")+"<br>campos recebidos: "+esc((j.last.keys||[]).join(", "))+"</p>";
       else h+="<p style='margin-top:12px'>Nenhum aviso da Kiwify chegou ainda.</p>";
       out.innerHTML=h;

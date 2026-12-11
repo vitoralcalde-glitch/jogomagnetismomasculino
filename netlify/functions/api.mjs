@@ -223,6 +223,25 @@ async function kiwify(req, url) {
 }
 
 // Administração: liberar, bloquear, zerar aparelhos e listar. Protegida pelo ADMIN_SECRET.
+// resumo do personagem para o painel: nível, XP, % para o próximo nível e Sombras vencidas
+const RANK = ["Invisível", "Notado", "Presente", "Ouvido", "Firme", "Respeitado", "Influente", "Magnético"];
+const ARQ_NOME = { aguia: "Águia", lobo: "Lobo", leao: "Leão" };
+async function resumoJogo(email) {
+  try {
+    const p = await progress().get(keyOf(email), { type: "json" });
+    const st = p && p.state;
+    if (!st || typeof st !== "object") return null;
+    const xp = Math.max(0, parseInt(st.xp, 10) || 0);
+    const days = st.days && typeof st.days === "object" ? st.days : {};
+    let n = 0; for (let i = 1; i <= 7; i++) if (days[i] && days[i].status === "ok") n++;
+    return {
+      pacto: !!st.pacto, nome: String(st.nome || "").slice(0, 40), arq: ARQ_NOME[st.arq] || "",
+      nivel: Math.floor(xp / 150) + 1, xp, pctNivel: Math.round((xp % 150) / 150 * 100),
+      sombras: n, pctJogo: Math.round(n / 7 * 100), patente: RANK[n] || "", salvo: p.at || 0,
+    };
+  } catch (e) { return null; }
+}
+
 async function admin(body) {
   const secret = process.env.ADMIN_SECRET || "";
   if (!secret || !safeEq(body.secret || "", secret)) return json({ error: "auth" }, 401);
@@ -233,7 +252,7 @@ async function admin(body) {
     for (const b of blobs.slice(0, 500)) {
       if (b.key === "_last") continue;
       const r = await store.get(b.key, { type: "json" });
-      if (r) out.push({ email: r.email, status: r.status, devices: (r.devices || []).length, at: r.at || "", manual: !!r.manual });
+      if (r) out.push({ email: r.email, status: r.status, devices: (r.devices || []).length, at: r.at || "", manual: !!r.manual, jogo: await resumoJogo(r.email) });
     }
     return json({ ok: true, buyers: out, last: await store.get("_last", { type: "json" }) });
   }
