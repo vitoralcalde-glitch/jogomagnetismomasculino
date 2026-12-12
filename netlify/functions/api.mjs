@@ -61,6 +61,10 @@ async function access(body, register) {
     while (devs.length >= MAX_DEVICES) devs.shift();
     devs.push(device); rec.devices = devs; rec.lastLogin = new Date().toISOString();
     await store.setJSON(keyOf(email), rec);
+  } else if (!rec.lastSeen || Date.now() - Date.parse(rec.lastSeen) > 5 * 60 * 1000) {
+    // último acesso, para o painel (grava no máximo a cada 5 minutos)
+    rec.lastSeen = new Date().toISOString();
+    try { await store.setJSON(keyOf(email), rec); } catch (e) {}
   }
   return { ok: true, email };
 }
@@ -252,7 +256,7 @@ async function admin(body) {
     for (const b of blobs.slice(0, 500)) {
       if (b.key === "_last") continue;
       const r = await store.get(b.key, { type: "json" });
-      if (r) out.push({ email: r.email, status: r.status, devices: (r.devices || []).length, at: r.at || "", manual: !!r.manual, jogo: await resumoJogo(r.email) });
+      if (r) out.push({ email: r.email, status: r.status, devices: (r.devices || []).length, at: r.at || "", manual: !!r.manual, visto: [r.lastSeen, r.lastLogin].filter(Boolean).sort().pop() || "", jogo: await resumoJogo(r.email) });
     }
     return json({ ok: true, buyers: out, last: await store.get("_last", { type: "json" }) });
   }

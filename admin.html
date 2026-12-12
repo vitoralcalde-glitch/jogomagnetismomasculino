@@ -21,6 +21,7 @@ button.g{background:transparent;border:1px solid #4a4130;color:#C9A84C}
 <script>
 (function(){
   var $=function(i){return document.getElementById(i);},out=$("out");
+  function vis(b){var t=Math.max(b.visto?Date.parse(b.visto)||0:0,b.jogo&&b.jogo.salvo?b.jogo.salvo:0);if(!t)return "";var d=new Date(t),o={timeZone:"America/Sao_Paulo"};return d.toLocaleDateString("pt-BR",o)+" às "+d.toLocaleTimeString("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit"});}
   function esc(t){var d=document.createElement("div");d.textContent=String(t==null?"":t);return d.innerHTML;}
   function go(action){
     var body={secret:$("s").value,action:action,email:$("e").value.trim()};
@@ -40,7 +41,7 @@ button.g{background:transparent;border:1px solid #4a4130;color:#C9A84C}
           niv="<b>"+g.nivel+"</b> <span class='dim'>"+g.pctNivel+"%</span><div class='bar'><i style='width:"+g.pctNivel+"%'></i></div><span class='dim'>"+g.xp+" XP</span>";
           jog="<b>"+g.pctJogo+"%</b> <span class='dim'>"+g.sombras+"/7</span><div class='bar'><i style='width:"+g.pctJogo+"%'></i></div><span class='dim'>"+esc(g.patente)+"</span>";
         }else if(g){pers="<span class='dim'>no início</span>";}
-        h+="<tr><td>"+esc(b.email)+(g&&g.salvo?"<br><span class='dim'>visto "+new Date(g.salvo).toLocaleDateString("pt-BR")+"</span>":"")+"</td><td class='"+(b.status==="active"?"ok":"no")+"'>"+(b.status==="active"?"liberado":"bloqueado")+"</td><td>"+pers+"</td><td>"+niv+"</td><td>"+jog+"</td><td>"+esc(b.devices)+"</td><td>"+(b.manual?"manual":"compra")+"</td></tr>";
+        h+="<tr><td>"+esc(b.email)+(vis(b)?"<br><span class='dim'>visto "+vis(b)+"</span>":"")+"</td><td class='"+(b.status==="active"?"ok":"no")+"'>"+(b.status==="active"?"liberado":"bloqueado")+"</td><td>"+pers+"</td><td>"+niv+"</td><td>"+jog+"</td><td>"+esc(b.devices)+"</td><td>"+(b.manual?"manual":"compra")+"</td></tr>";
       });
       h+="</table></div><p style='margin-top:8px;font-size:12px'>Nível: % do caminho até o próximo nível (150 XP por nível). Jogo: Sombras vencidas de 7.</p>";
       if(j.last)h+="<p style='margin-top:12px'>Último aviso da Kiwify: "+esc(j.last.at)+"<br>evento: "+esc(j.last.event||"-")+" · status: "+esc(j.last.status||"-")+" · ação: "+esc(j.last.action)+" · e-mail reconhecido: "+(j.last.hasEmail?"sim":"não")+"<br>campos recebidos: "+esc((j.last.keys||[]).join(", "))+"</p>";
