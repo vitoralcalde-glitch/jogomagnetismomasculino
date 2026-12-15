@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>App do Protocolo · Magnetismo Masculino</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D0D0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Protocolo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+@font-face{font-family:"Cormorant";src:url(/assets/fonts/cormorant.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(/assets/fonts/cormorant-italic.woff2) format("woff2");font-style:italic;font-weight:300 700;font-display:swap}
+@font-face{font-family:"Manrope";src:url(/assets/fonts/manrope.woff2) format("woff2");font-weight:300 800;font-display:swap}
+:root{--bg:#0D0D0D;--card:#151412;--line:#2a2620;--gold:#C9A84C;--gold-hi:#E6C877;--txt:#EDE8DE;--muted:#9b9588;--ok:#7fbf7a;--serif:"Cormorant",Georgia,serif;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 40px);max-width:520px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.1}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top img{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold)}
+.top .t1{font-size:10.5px;letter-spacing:.24em;color:var(--gold);font-weight:800;text-transform:uppercase}
+.top .t2{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.02em}
+.top .sair{margin-left:auto;background:none;border:0;color:var(--muted);font:600 12px var(--sans);text-decoration:underline;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card.hl{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,168,76,.15),0 10px 30px rgba(0,0,0,.35)}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--gold);font-weight:800;text-transform:uppercase;margin-bottom:6px}
+.big{font-size:34px}
+.dia h2{font-size:28px;margin:4px 0 10px}
+.missao{background:#0f0e0c;border-left:3px solid var(--gold);padding:12px 14px;border-radius:6px;font-size:15.5px;margin-bottom:14px}
+.missao b{display:block;font-size:11px;letter-spacing:.18em;color:var(--gold-hi);margin-bottom:4px}
+.btn{display:block;width:100%;text-align:center;padding:15px 16px;border-radius:10px;border:0;font:800 14px var(--sans);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn.gold{background:linear-gradient(180deg,#E6C877,#C9A84C 60%,#B8963E);color:#16130d}
+.btn.ghost{background:transparent;color:var(--gold-hi);border:1px solid var(--gold)}
+.btn.done{background:#1c241b;color:var(--ok);border:1px solid #2f4a2d}
+.btn+.btn{margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-family:var(--serif);font-size:28px;color:var(--gold-hi);line-height:1}
+.stat span{font-size:10.5px;letter-spacing:.12em;color:var(--muted);font-weight:700;text-transform:uppercase}
+.mapa .linha{margin-top:12px}
+.mapa .linha i{display:block;font-style:normal;font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:6px}
+.mapa .dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dot{width:100%;max-width:40px;aspect-ratio:1;justify-self:center;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11.5px;font-weight:800;color:var(--muted);background:#100f0d;cursor:pointer;padding:0}
+.dot.ok{background:var(--gold);color:#16130d;border-color:var(--gold)}
+.dot.hoje{border-color:var(--gold-hi);color:var(--gold-hi);box-shadow:0 0 0 2px rgba(230,200,119,.25)}
+.dot.lock{opacity:.35;cursor:default}
+.dot.sel{outline:2px solid var(--txt);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+input,textarea,select{width:100%;background:#0f0e0c;border:1px solid var(--line);border-radius:10px;color:var(--txt);font:500 16px var(--sans);padding:13px 14px}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:12.5px;color:var(--muted)}
+.erro{color:#e88;font-size:14px;margin-top:10px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.check:first-of-type{border-top:0}
+.check .bx{flex:0 0 24px;height:24px;border-radius:6px;border:1px solid var(--gold);display:grid;place-items:center;color:#16130d;font-weight:900}
+.check.on .bx{background:var(--gold)}
+.check .tx b{display:block;font-size:15px}
+.check .tx span{font-size:13px;color:var(--muted)}
+.nota{font-style:italic;color:var(--txt);font-family:var(--serif);font-size:18px;margin-top:10px}
+.diario .item{padding:10px 0;border-top:1px solid var(--line)}
+.diario .item:first-child{border-top:0}
+.diario .item small{color:var(--gold);font-weight:800;font-size:11px;letter-spacing:.12em}
+.passos{margin:8px 0 0 18px;font-size:14.5px}
+.passos li{margin:6px 0}
+.hidden{display:none!important}
+.center{text-align:center}
+.login-hero{text-align:center;padding:30px 0 10px}
+.login-hero img{width:120px;height:120px;border-radius:50%;border:1px solid var(--gold);margin-bottom:16px}
+.login-hero h1{font-size:34px}
+.login-hero p{color:var(--muted);margin-top:8px}
+a.link{color:var(--gold-hi)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#1f1c16;border:1px solid var(--gold);color:var(--txt);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ENTRAR -->
+<section id="login" class="hidden">
+  <div class="login-hero">
+    <img src="leao.webp" alt="" width="120" height="120">
+    <div class="eyebrow">Método 3P · 21 dias</div>
+    <h1>App do Protocolo</h1>
+    <p>Seu treino de cada dia, seu progresso e o lembrete no celular.</p>
+  </div>
+  <div class="card">
+    <label for="em">E-mail da compra</label>
+    <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="seuemail@exemplo.com">
+    <div id="codeBox" class="hidden"><label for="cd">Código de acesso</label><input id="cd" type="text" autocomplete="off"></div>
+    <div style="height:14px"></div>
+    <button class="btn gold" id="entrar">Entrar</button>
+    <p class="erro hidden" id="loginErr"></p>
+    <p class="small center" style="margin-top:14px">Use o mesmo e-mail que você usou para comprar o Protocolo. <a href="#" class="link" id="temCodigo">Tenho um código</a></p>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hidden">
+  <div class="top">
+    <img src="leao.webp" alt="" width="44" height="44">
+    <div><div class="t1">Protocolo</div><div class="t2">Magnetismo Masculino</div></div>
+    <button class="sair" id="sair">Sair</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sDia">1</b><span>Dia</span></div>
+    <div class="stat"><b id="sSeq">0</b><span>Sequência</span></div>
+    <div class="stat"><b id="sFeitos">0</b><span>de 21 feitos</span></div>
+  </div>
+
+  <div class="card hl dia" id="diaCard"></div>
+
+  <div class="card" id="lembreteCard"></div>
+
+  <div class="card" id="comeceCard"></div>
+
+  <div class="card" id="testeCard"></div>
+
+  <div class="card mapa" id="mapa"><div class="eyebrow">Seu caminho</div></div>
+
+  <div class="card diario" id="diario"></div>
+
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var KIWIFY="https://dashboard.kiwify.com/";
+var TESTE3P="https://magnetismomasculino.com.br/teste3p/";
+var S=null, sel=null, auth={};
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("on")},2600)}
+function api(rota,body){return fetch("api/"+rota,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({},auth,body||{}))}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+
+function mostrar(id){$("login").classList.toggle("hidden",id!=="login");$("app").classList.toggle("hidden",id!=="app")}
+
+// ---------- entrar ----------
+$("temCodigo").onclick=function(e){e.preventDefault();$("codeBox").classList.toggle("hidden")};
+$("entrar").onclick=function(){
+  var em=$("em").value.trim().toLowerCase(), cd=$("cd").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){erroLogin("Digite um e-mail válido.");return}
+  auth={email:em};if(cd)auth.code=cd;
+  $("entrar").disabled=true;$("entrar").textContent="Entrando...";
+  api("entrar").then(function(j){ls("pp_email",em);if(cd)ls("pp_code",cd);aplicar(j);mostrar("app")})
+  .catch(function(e){var m={not_found:"Não encontrei esse e-mail. Use o mesmo e-mail da compra do Protocolo. Se comprou agora, espere 1 minuto e tente de novo.",revoked:"Esse acesso foi cancelado. Se acha que é um erro, fale com a Lia.",rate_limited:"Muitas tentativas. Espere alguns minutos."}[e&&e.error];erroLogin(m||"Não consegui entrar agora. Tente de novo.")})
+  .then(function(){$("entrar").disabled=false;$("entrar").textContent="Entrar"});
+};
+function erroLogin(t){var el=$("loginErr");el.textContent=t;el.classList.remove("hidden")}
+$("sair").onclick=function(){ls("pp_email",null);ls("pp_code",null);auth={};S=null;mostrar("login")};
+
+// ---------- tela ----------
+function aplicar(j){S=j;if(sel==null||sel>S.dia)sel=S.dia;desenhar()}
+function desenhar(){
+  $("sDia").textContent=S.concluido?"21":S.dia;$("sSeq").textContent=S.sequencia;$("sFeitos").textContent=S.feitos;
+  comece();dia();teste();mapa();lembrete();diario();
+}
+
+function comece(){
+  var c=$("comeceCard"), feitos=0;
+  S.comeceAulas.forEach(function(a,i){if(S.comece[i])feitos++});
+  if(S.dia>3&&feitos===4){c.classList.add("hidden");return}
+  c.classList.remove("hidden");
+  var h='<div class="eyebrow">Comece aqui · '+feitos+' de 4</div><p class="muted" style="margin-bottom:6px">As 4 aulas de entrada da área de membros. Marque conforme for lendo.</p>';
+  S.comeceAulas.forEach(function(a,i){h+='<div class="check'+(S.comece[i]?' on':'')+'" data-c="'+i+'"><div class="bx">'+(S.comece[i]?'✓':'')+'</div><div class="tx"><b>'+esc(a.t)+'</b><span>'+esc(a.m)+'</span></div></div>'});
+  c.innerHTML=h;
+  [].forEach.call(c.querySelectorAll("[data-c]"),function(el){el.onclick=function(){var i=+el.getAttribute("data-c");api("marcar",{tipo:"comece",n:i,feito:!S.comece[i]}).then(aplicar).catch(function(){toast("Não salvou. Tente de novo.")})}});
+}
+
+function dia(){
+  var c=$("diaCard"), n=sel, d=S.dias[n-1], feito=!!S.feito[n], hoje=(n===S.dia&&!S.concluido);
+  var h='<div class="eyebrow">'+(hoje?'Treino de hoje':'Dia '+n)+' · '+esc(d.pilar)+'</div>';
+  h+='<div class="muted">Dia '+n+' de 21</div><h2>'+esc(d.t)+'</h2>';
+  h+='<div class="missao"><b>MISSÃO DO DIA</b>'+esc(d.m)+'</div>';
+  h+='<a class="btn ghost" href="'+KIWIFY+'" target="_blank" rel="noopener">Abrir a aula na área de membros</a>';
+  if(feito){
+    h+='<button class="btn done" id="desfazer">✓ Treino feito</button>';
+    if(S.notas[n])h+='<p class="nota">“'+esc(S.notas[n])+'”</p>';
+  }else{
+    h+='<label for="nota">Como foi? Uma linha, se quiser</label><textarea id="nota" maxlength="280" placeholder="Ex.: falei mais devagar na reunião e ninguém me cortou."></textarea><div style="height:10px"></div>';
+    h+='<button class="btn gold" id="fiz">Fiz o treino '+(hoje?'de hoje':'deste dia')+'</button>';
+  }
+  if(!hoje&&!S.concluido)h+='<p class="small center" style="margin-top:10px"><a href="#" class="link" id="voltaHoje">Voltar para o treino de hoje</a></p>';
+  c.innerHTML=h;
+  if($("fiz"))$("fiz").onclick=function(){api("marcar",{n:n,feito:true,nota:$("nota").value}).then(function(j){aplicar(j);toast(n===S.dia?"Boa. Treino de hoje feito.":"Dia "+n+" marcado.")}).catch(function(){toast("Não salvou. Tente de novo.")})};
+  if($("desfazer"))$("desfazer").onclick=function(){if(confirm("Desmarcar o Dia "+n+"?"))api("marcar",{n:n,feito:false}).then(aplicar)};
+  if($("voltaHoje"))$("voltaHoje").onclick=function(e){e.preventDefault();sel=S.dia;desenhar();window.scrollTo({top:0,behavior:"smooth"})};
+}
+
+function teste(){
+  var c=$("testeCard"), mostra=S.dia===1||S.dia>=21;
+  c.classList.toggle("hidden",!mostra);
+  if(!mostra)return;
+  c.innerHTML='<div class="eyebrow">Teste 3P</div><p class="muted" style="margin-bottom:12px">'+(S.dia===1?'Faça hoje para marcar o seu ponto de partida. Guarde o print do resultado: no Dia 21 você refaz e compara.':'Refaça o teste e compare com o resultado do Dia 1. Se for participar do Desafio 21 dias, guarde os dois prints.')+'</p><a class="btn ghost" href="'+TESTE3P+'" target="_blank" rel="noopener">Fazer o Teste 3P</a>';
+}
+
+function mapa(){
+  var c=$("mapa"), h='<div class="eyebrow">Seu caminho</div>', nomes=["Presença","Postura","Posicionamento"];
+  for(var s=0;s<3;s++){
+    h+='<div class="linha"><i>'+nomes[s]+'</i><div class="dots">';
+    for(var k=1;k<=7;k++){var n=s*7+k, lock=n>S.dia, cls="dot"+(S.feito[n]?" ok":"")+(n===S.dia&&!S.concluido?" hoje":"")+(lock?" lock":"")+(n===sel?" sel":"");
+      h+='<button class="'+cls+'" data-d="'+n+'"'+(lock?' disabled aria-disabled="true"':'')+'>'+n+'</button>'}
+    h+='</div></div>';
+  }
+  h+='<p class="small" style="margin-top:12px">Toque num dia para ver a missão. Os dias seguintes abrem um por dia.</p>';
+  c.innerHTML=h;
+  [].forEach.call(c.querySelectorAll("[data-d]"),function(el){el.onclick=function(){var n=+el.getAttribute("data-d");if(n>S.dia)return;sel=n;desenhar();$("diaCard").scrollIntoView({behavior:"smooth",block:"start"})}});
+}
+
+// ---------- lembrete ----------
+function lembrete(){
+  var c=$("lembreteCard"), h='<div class="eyebrow">Lembrete diário</div>';
+  var suporta=("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
+  if(S.lembrete){
+    h+='<p class="muted" style="margin-bottom:12px">Todo dia às <b style="color:var(--txt)">'+S.lembrete.hora+'h</b> você recebe o treino do dia, se ainda não tiver feito.</p>';
+    h+=horas(S.lembrete.hora)+'<div style="height:10px"></div><button class="btn ghost" id="mudarHora">Mudar horário</button><button class="btn ghost" id="desligar" style="border-color:var(--line);color:var(--muted)">Desligar lembrete</button>';
+  }else if(ios&&!standalone){
+    h+='<p class="muted">No iPhone, o lembrete só funciona com o app na tela de início. Leva 10 segundos:</p><ol class="passos"><li>Abra esta página no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li><li>Abra o app pelo ícone do leão e ative o lembrete aqui.</li></ol>';
+  }else if(!suporta){
+    h+='<p class="muted">Este navegador não aceita notificações. Abra o app pelo Chrome (Android) ou adicione à tela de início (iPhone).</p>';
+  }else{
+    h+='<p class="muted" style="margin-bottom:12px">Escolha o horário em que você quer ser lembrado do treino do dia.</p>'+horas(9)+'<div style="height:10px"></div><button class="btn gold" id="ativar">Ativar lembrete</button>';
+  }
+  c.innerHTML=h;
+  if($("ativar"))$("ativar").onclick=function(){ativar(+$("hora").value)};
+  if($("mudarHora"))$("mudarHora").onclick=function(){ativar(+$("hora").value)};
+  if($("desligar"))$("desligar").onclick=function(){api("lembrete",{desligar:true}).then(function(j){aplicar(j);toast("Lembrete desligado.")})};
+}
+function horas(sel){var h='<select id="hora" aria-label="Horário">';for(var i=6;i<=22;i++)h+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+i+'h</option>';return h+'</select>'}
+function b64(s){var p="=".repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,"+").replace(/_/g,"/"),r=atob(b),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function ativar(hora){
+  Notification.requestPermission().then(function(p){
+    if(p!=="granted"){toast("Sem permissão para notificar. Libere nas configurações do celular.");return}
+    return navigator.serviceWorker.ready.then(function(reg){
+      return fetch("api/vapid").then(function(r){return r.json()}).then(function(k){
+        return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.publicKey)})});
+      }).then(function(sub){return api("lembrete",{sub:sub.toJSON(),hora:hora,testar:true})}).then(function(j){aplicar(j);toast("Lembrete ativado às "+hora+"h.")});
+    });
+  }).catch(function(){toast("Não consegui ativar agora. Tente de novo.")});
+}
+
+// ---------- diário ----------
+function diario(){
+  var c=$("diario"), itens=[];
+  for(var n=21;n>=1;n--)if(S.notas[n])itens.push('<div class="item"><small>DIA '+n+' · '+esc(S.dias[n-1].t.toUpperCase())+'</small><div class="nota" style="margin-top:4px">“'+esc(S.notas[n])+'”</div></div>');
+  c.classList.toggle("hidden",!itens.length);
+  c.innerHTML='<div class="eyebrow">Seu diário</div>'+itens.join("");
+}
+
+// ---------- início ----------
+var em=ls("pp_email"), cd=ls("pp_code");
+if(em){auth={email:em};if(cd)auth.code=cd;api("entrar").then(function(j){aplicar(j);mostrar("app")}).catch(function(){$("em").value=em;mostrar("login")})}
+else mostrar("login");
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&S)api("entrar").then(aplicar).catch(function(){})});
+})();
+</script>
+</body>
+</html>
