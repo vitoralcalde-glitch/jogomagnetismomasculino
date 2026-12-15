@@ -28,7 +28,7 @@ async function access(body) {
   const rec = await pbuyers().get(keyOf(email), { type: "json" });
   if (!rec) return { ok: false, status: 401, error: "not_found" };
   if (rec.status !== "active") return { ok: false, status: 403, error: "revoked" };
-  return { ok: true, email, compra: rec.at || "" };
+  return { ok: true, email, compra: rec.manual ? "" : (rec.at || "") };
 }
 
 async function carregar(email, compra) {
@@ -163,6 +163,18 @@ async function admin(body) {
         dia: v ? v.dia : null, feitos: v ? v.feitos : 0, sequencia: v ? v.sequencia : 0, lembrete: !!(s && s.push), visto: s && s.at ? s.at : 0 });
     }
     return json({ ok: true, alunos: out, last: await store.get("_last", { type: "json" }) });
+  }
+  if (body.action === "add_many") {
+    const lista = [...new Set((Array.isArray(body.emails) ? body.emails : []).map(normEmail).filter(validEmail))].slice(0, 500);
+    let novos = 0, ja = 0;
+    for (const em of lista) {
+      const k = keyOf(em), cur = (await store.get(k, { type: "json" })) || { email: em };
+      if (cur.status === "active") { ja++; continue; }
+      if (cur.status === "revoked" && !cur.manual) { continue; } // reembolso/chargeback não volta sozinho
+      cur.status = "active"; cur.manual = true; cur.at = cur.at || new Date().toISOString();
+      await store.setJSON(k, cur); novos++;
+    }
+    return json({ ok: true, total: lista.length, novos, ja });
   }
   const email = normEmail(body.email);
   if (!validEmail(email)) return json({ error: "bad_email" }, 400);

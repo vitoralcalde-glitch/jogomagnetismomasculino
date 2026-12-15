@@ -51,4 +51,39 @@ button.g{background:transparent;border:1px solid #4a4130;color:#C9A84C}
   }
   $("add").onclick=function(){go("add");};$("rem").onclick=function(){go("remove");};$("rst").onclick=function(){go("reset_devices");};$("lst").onclick=function(){go("list");};
 })();
-</script></body></html>
+</script>
+<h1 style="margin-top:34px">App do Protocolo</h1><p>Libera o app (magnetismomasculino.com.br/app) para quem comprou o Protocolo antes do webhook. Usa a mesma senha lá de cima. Compras novas entram sozinhas.</p>
+<label for="pe">E-MAILS (UM POR LINHA)</label><textarea id="pe" rows="6" style="width:100%;box-sizing:border-box;background:#14120d;border:1px solid #4a4130;color:#fff;padding:12px;font-size:14px;border-radius:4px"></textarea>
+<div class="row"><button id="padd">Liberar no app</button><button id="plst" class="g">Listar alunos do app</button></div>
+<div id="pout" style="margin-top:18px;background:#14120d;border:1px solid #2e2a22;border-radius:4px;padding:12px;font-size:14px;white-space:pre-wrap;word-break:break-word;min-height:40px">Nada ainda.</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);},po=$("pout");
+  function esc(t){var d=document.createElement("div");d.textContent=String(t==null?"":t);return d.innerHTML;}
+  function call(body,cb){
+    body.secret=$("s").value;
+    if(!body.secret){po.textContent="Digite a senha de administrador lá em cima.";return;}
+    po.textContent="Enviando...";
+    fetch("/app/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return [r.status,j];});}).then(function(x){
+      if(x[0]===401){po.textContent="Senha errada.";return;}
+      if(!x[1].ok){po.textContent="Erro: "+(x[1].error||x[0]);return;}
+      cb(x[1]);
+    }).catch(function(){po.textContent="Sem conexão com o servidor.";});
+  }
+  $("padd").onclick=function(){
+    var emails=$("pe").value.split(/[\s,;]+/).filter(Boolean);
+    if(!emails.length){po.textContent="Cole os e-mails no campo acima.";return;}
+    call({action:"add_many",emails:emails},function(j){po.textContent=j.total+" e-mail(s) válidos\nLiberados agora: "+j.novos+"\nJá tinham acesso: "+j.ja+(j.total-j.novos-j.ja>0?"\nIgnorados (reembolso ou chargeback): "+(j.total-j.novos-j.ja):"");});
+  };
+  $("plst").onclick=function(){
+    call({action:"list"},function(j){
+      var h="<b>"+j.alunos.length+" aluno(s)</b><div class='tw'><table><tr><th>E-mail</th><th>Status</th><th>Dia</th><th>Feitos</th><th>Sequência</th><th>Lembrete</th><th>Origem</th></tr>";
+      j.alunos.forEach(function(a){h+="<tr><td>"+esc(a.email)+"</td><td class='"+(a.status==="active"?"ok":"no")+"'>"+(a.status==="active"?"liberado":"bloqueado")+"</td><td>"+(a.dia==null?"<span class='dim'>não entrou</span>":a.dia)+"</td><td>"+a.feitos+"/21</td><td>"+a.sequencia+"</td><td>"+(a.lembrete?"sim":"não")+"</td><td>"+(a.manual?"manual":"compra")+"</td></tr>";});
+      h+="</table></div>";
+      if(j.last)h+="<p style='margin-top:12px'>Último aviso da Kiwify: "+esc(j.last.at)+" · ação: "+esc(j.last.action)+"</p>";else h+="<p style='margin-top:12px'>Nenhum aviso da Kiwify chegou ainda para o app.</p>";
+      po.innerHTML=h;
+    });
+  };
+})();
+</script>
+</body></html>
