@@ -22,12 +22,6 @@
   force = true
 
 # App do Protocolo (também servido em magnetismomasculino.com.br/app pelo proxy)
-[[redirects]]
-  from = "/app"
-  to = "/app/"
-  status = 301
-  force = true
-
 [[headers]]
   for = "/app/sw.js"
   [headers.values]
