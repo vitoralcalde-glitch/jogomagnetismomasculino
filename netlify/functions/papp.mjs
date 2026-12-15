@@ -1,4 +1,4 @@
-// App do Protocolo Magnetismo Masculino: acesso pelo e-mail da compra, progresso dos 21 dias,
+// v2 // App do Protocolo Magnetismo Masculino: acesso pelo e-mail da compra, progresso dos 21 dias,
 // diário e lembrete no celular. Mora em /app/ (e em magnetismomasculino.com.br/app/ pelo proxy).
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { pbuyers, pstate, normEmail, validEmail, keyOf, hojeBRT, diaAtual, vapid, enviar } from "../lib/papp-core.mjs";
