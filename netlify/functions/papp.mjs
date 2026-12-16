@@ -1,7 +1,7 @@
 // v2 // App do Protocolo Magnetismo Masculino: acesso pelo e-mail da compra, progresso dos 21 dias,
 // diário e lembrete no celular. Mora em /app/ (e em magnetismomasculino.com.br/app/ pelo proxy).
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { pbuyers, pstate, normEmail, validEmail, keyOf, hojeBRT, diaAtual, vapid, enviar } from "../lib/papp-core.mjs";
+import { pbuyers, pstate, normEmail, validEmail, keyOf, hojeBRT, diaAtual, vapid, enviar, fmtHora } from "../lib/papp-core.mjs";
 import { DIAS, COMECE, PILARES, pilarDoDia } from "../lib/papp-dias.mjs";
 
 const json = (obj, status = 200) =>
@@ -113,12 +113,12 @@ async function lembrete(body) {
   const st = pstate(), k = keyOf(a.email), s = await carregar(a.email, a.compra);
   if (body.desligar) { s.push = null; }
   else {
-    const sub = body.sub, hora = parseInt(body.hora, 10);
+    const sub = body.sub, hora = Number(body.hora);
     if (!sub || !sub.endpoint || !/^https:\/\//.test(sub.endpoint) || !sub.keys) return json({ error: "bad_sub" }, 400);
-    if (!(hora >= 5 && hora <= 23)) return json({ error: "bad_hora" }, 400);
+    if (!(hora >= 5 && hora <= 23 && Number.isInteger(hora * 2))) return json({ error: "bad_hora" }, 400);
     s.push = { sub, hora, em: new Date().toISOString() };
     if (body.testar) {
-      const r = await enviar(sub, { title: "Lembrete ativado", body: `Todo dia às ${hora}h eu te lembro do treino do dia.`, url: "./" });
+      const r = await enviar(sub, { title: "Lembrete ativado", body: `Todo dia às ${fmtHora(hora)} eu te lembro do treino do dia.`, url: "./" });
       if (r === "gone") return json({ error: "sub_invalida" }, 400);
     }
   }

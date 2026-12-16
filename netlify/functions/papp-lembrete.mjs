@@ -1,6 +1,6 @@
-// Lembrete diário do App do Protocolo. Roda de hora em hora e avisa quem marcou aquele horário
+// Lembrete diário do App do Protocolo. Roda de meia em meia hora e avisa quem marcou aquele horário
 // e ainda não fez o treino do dia.
-import { pstate, diaAtual, horaBRT, enviar } from "../lib/papp-core.mjs";
+import { pstate, diaAtual, meiaHoraBRT, fmtHora, enviar } from "../lib/papp-core.mjs";
 import { DIAS } from "../lib/papp-dias.mjs";
 
 // linha de cima do lembrete: sequência de dias seguidos (até ontem) ou um convite
@@ -16,7 +16,7 @@ function chamada(s, n) {
 }
 
 export default async () => {
-  const st = pstate(), h = horaBRT();
+  const st = pstate(), h = meiaHoraBRT();
   let enviados = 0, removidos = 0;
   const { blobs } = await st.list();
   {
@@ -36,7 +36,7 @@ export default async () => {
       else if (r === "gone") { s.push = null; await st.setJSON(b.key, s); removidos++; }
     }
   }
-  console.log(`lembrete ${h}h: ${enviados} enviados, ${removidos} removidos`);
+  console.log(`lembrete ${fmtHora(h)}: ${enviados} enviados, ${removidos} removidos`);
 };
 
-export const config = { schedule: "0 * * * *" };
+export const config = { schedule: "0,30 * * * *" };

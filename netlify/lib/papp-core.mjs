@@ -14,6 +14,10 @@ export const keyOf = (email) => encodeURIComponent(email);
 export const brt = (t = Date.now()) => new Date(t - 3 * 3600 * 1000);
 export const hojeBRT = (t) => brt(t).toISOString().slice(0, 10);
 export const horaBRT = (t) => brt(t).getUTCHours();
+// faixa de meia hora no horário de Brasília: 7, 7.5, 8...
+export const meiaHoraBRT = (t) => { const d = brt(t); return d.getUTCHours() + (d.getUTCMinutes() >= 30 ? 0.5 : 0); };
+// 7 -> "7h", 7.5 -> "7h30"
+export const fmtHora = (h) => Math.floor(h) + "h" + (h % 1 ? "30" : "");
 const diaMs = 86400000;
 
 // em que dia do protocolo a pessoa está: 1 no dia da compra (ou do primeiro acesso), até 21

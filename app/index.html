@@ -235,7 +235,7 @@ function lembrete(){
   var c=$("lembreteCard"), h='<div class="eyebrow">Lembrete diário</div>';
   var suporta=("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
   if(S.lembrete){
-    h+='<p class="muted" style="margin-bottom:12px">Todo dia às <b style="color:var(--txt)">'+S.lembrete.hora+'h</b> você recebe o treino do dia, se ainda não tiver feito.</p>';
+    h+='<p class="muted" style="margin-bottom:12px">Todo dia às <b style="color:var(--txt)">'+fh(S.lembrete.hora)+'</b> você recebe o treino do dia, se ainda não tiver feito.</p>';
     h+=horas(S.lembrete.hora)+'<div style="height:10px"></div><button class="btn ghost" id="mudarHora">Mudar horário</button><button class="btn ghost" id="desligar" style="border-color:var(--line);color:var(--muted)">Desligar lembrete</button>';
   }else if(ios&&!standalone){
     h+='<p class="muted">No iPhone, o lembrete só funciona com o app na tela de início. Leva 10 segundos:</p><ol class="passos"><li>Abra esta página no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li><li>Abra o app pelo ícone do leão e ative o lembrete aqui.</li></ol>';
@@ -249,7 +249,8 @@ function lembrete(){
   if($("mudarHora"))$("mudarHora").onclick=function(){ativar(+$("hora").value)};
   if($("desligar"))$("desligar").onclick=function(){api("lembrete",{desligar:true}).then(function(j){aplicar(j);toast("Lembrete desligado.")})};
 }
-function horas(sel){var h='<select id="hora" aria-label="Horário">';for(var i=6;i<=22;i++)h+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+i+'h</option>';return h+'</select>'}
+function fh(x){return Math.floor(x)+'h'+(x%1?'30':'')}
+function horas(sel){var h='<select id="hora" aria-label="Horário">';for(var i=6;i<=22.5;i+=0.5)h+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+fh(i)+'</option>';return h+'</select>'}
 function b64(s){var p="=".repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,"+").replace(/_/g,"/"),r=atob(b),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
 function ativar(hora){
   Notification.requestPermission().then(function(p){
@@ -257,7 +258,7 @@ function ativar(hora){
     return navigator.serviceWorker.ready.then(function(reg){
       return fetch("api/vapid").then(function(r){return r.json()}).then(function(k){
         return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.publicKey)})});
-      }).then(function(sub){return api("lembrete",{sub:sub.toJSON(),hora:hora,testar:true})}).then(function(j){aplicar(j);toast("Lembrete ativado às "+hora+"h.")});
+      }).then(function(sub){return api("lembrete",{sub:sub.toJSON(),hora:hora,testar:true})}).then(function(j){aplicar(j);toast("Lembrete ativado às "+fh(hora)+".")});
     });
   }).catch(function(){toast("Não consegui ativar agora. Tente de novo.")});
 }
