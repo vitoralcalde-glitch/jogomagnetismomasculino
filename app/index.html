@@ -79,6 +79,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
 a.link{color:var(--gold-hi)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#1f1c16;border:1px solid var(--gold);color:var(--txt);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.hidden{display:none}
+.modal .card{max-width:420px;width:100%;margin:0;border-color:var(--gold)}
+.modal h2{margin:4px 0 8px}
+
 </style>
 </head>
 <body>
@@ -131,6 +136,7 @@ a.link{color:var(--gold-hi)}
 </section>
 
 <div class="toast" id="toast"></div>
+<div class="modal hidden" id="modal"><div class="card" id="modalBox"></div></div>
 
 <script>
 (function(){
@@ -156,7 +162,7 @@ $("entrar").onclick=function(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){erroLogin("Digite um e-mail válido.");return}
   auth={email:em};if(cd)auth.code=cd;
   $("entrar").disabled=true;$("entrar").textContent="Entrando...";
-  api("entrar").then(function(j){ls("pp_email",em);if(cd)ls("pp_code",cd);aplicar(j);mostrar("app")})
+  api("entrar").then(function(j){ls("pp_email",em);if(cd)ls("pp_code",cd);aplicar(j);mostrar("app");depois()})
   .catch(function(e){var m={not_found:"Não encontrei esse e-mail. Use o mesmo e-mail da compra do Protocolo. Se comprou agora, espere 1 minuto e tente de novo.",revoked:"Esse acesso foi cancelado. Se acha que é um erro, fale com a Lia.",rate_limited:"Muitas tentativas. Espere alguns minutos."}[e&&e.error];erroLogin(m||"Não consegui entrar agora. Tente de novo.")})
   .then(function(){$("entrar").disabled=false;$("entrar").textContent="Entrar"});
 };
@@ -261,9 +267,38 @@ function diario(){
   c.innerHTML='<div class="eyebrow">Seu diário</div>'+itens.join("");
 }
 
+// ---------- calendário: pergunta inicial e link "Concluí a aula" das aulas ----------
+var pend=(function(){var m=/[?&]feito=(\d{1,2})/.exec(location.search),n=m?+m[1]:0;if(n>=1&&n<=21){ls("pp_feito",String(n));try{history.replaceState(null,"",location.pathname)}catch(e){}}var v=+(ls("pp_feito")||0);return v>=1&&v<=21?v:0})();
+function modal(h){$("modalBox").innerHTML=h;$("modal").classList.remove("hidden")}
+function fecha(){$("modal").classList.add("hidden");$("modalBox").innerHTML=""}
+function ajustar(o,msg){return api("ajustar",o).then(function(j){fecha();sel=o.dia;aplicar(j);if(msg)toast(msg)}).catch(function(){toast("Não salvou. Tente de novo.")})}
+function depois(){
+  if(!S)return;
+  if(pend){
+    var n=pend;pend=0;ls("pp_feito",null);
+    if(S.feito[n]){sel=n;desenhar();toast("O Dia "+n+" já estava marcado.");return}
+    var falta=0;for(var i=1;i<n;i++)if(!S.feito[i])falta++;
+    if(!falta){ajustar({dia:n,feitoHoje:true},"Dia "+n+" marcado.");return}
+    modal('<div class="eyebrow">Aula do Dia '+n+' concluída</div><h2>Marcar também os dias anteriores?</h2><p class="muted">'+(n===2?'O Dia 1 ainda':'Do Dia 1 ao Dia '+(n-1)+', '+falta+(falta===1?' dia ainda':' dias ainda'))+' não '+(falta===1?'está marcado':'estão marcados')+' no app.</p><button class="btn gold" id="mSim">Sim, já fiz esses dias</button><button class="btn ghost" id="mNao">Marcar só o Dia '+n+'</button>');
+    $("mSim").onclick=function(){ajustar({dia:n,feitoHoje:true,anteriores:true},"Pronto. Seu caminho está em dia.")};
+    $("mNao").onclick=function(){ajustar({dia:n,feitoHoje:true},"Dia "+n+" marcado.")};
+    return;
+  }
+  if(!S.onboard){
+    modal('<div class="eyebrow">Bem-vindo ao app</div><h2>Você já começou o Protocolo?</h2><p class="muted">Assim o app abre no dia certo para você.</p><button class="btn gold" id="mZero">Estou começando agora</button><button class="btn ghost" id="mMeio">Já estou no meio</button>');
+    $("mZero").onclick=function(){ajustar({dia:1,reset:true},"Bom começo. Hoje é o seu Dia 1.")};
+    $("mMeio").onclick=function(){
+      var h='<select id="mDia" aria-label="Dia em que você está">';for(var i=2;i<=21;i++)h+='<option value="'+i+'">Dia '+i+'</option>';h+='</select>';
+      modal('<div class="eyebrow">Seu ponto no Protocolo</div><h2>Em que dia você está hoje?</h2><p class="muted">O app marca os dias anteriores como feitos e abre no dia que você escolher.</p>'+h+'<button class="btn gold" id="mOk">Continuar deste dia</button><p class="small center" style="margin-top:10px"><a href="#" class="link" id="mVolta">Voltar</a></p>');
+      $("mOk").onclick=function(){var d=+$("mDia").value;ajustar({dia:d,reset:true,anteriores:true},"Pronto. Você está no Dia "+d+".")};
+      $("mVolta").onclick=function(e){e.preventDefault();S.onboard=false;depois()};
+    };
+  }
+}
+
 // ---------- início ----------
 var em=ls("pp_email"), cd=ls("pp_code");
-if(em){auth={email:em};if(cd)auth.code=cd;api("entrar").then(function(j){aplicar(j);mostrar("app")}).catch(function(){$("em").value=em;mostrar("login")})}
+if(em){auth={email:em};if(cd)auth.code=cd;api("entrar").then(function(j){aplicar(j);mostrar("app");depois()}).catch(function(){$("em").value=em;mostrar("login")})}
 else mostrar("login");
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&S)api("entrar").then(aplicar).catch(function(){})});
 })();

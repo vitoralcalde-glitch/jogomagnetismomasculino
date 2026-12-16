@@ -54,6 +54,7 @@ function visao(s) {
     inicio: s.inicio, hoje, dia, concluido: hoje > 21, pilar: PILARES[pilarDoDia(dia)],
     feito: s.feito, comece: s.comece || {}, notas: s.notas || {}, sequencia: seq, feitos,
     lembrete: s.push ? { hora: s.push.hora, ativo: true } : null,
+    onboard: !!s.onboard,
     dias: DIAS.slice(1).map((d, i) => ({ n: i + 1, t: d.t, m: d.m, pilar: PILARES[pilarDoDia(i + 1)] })),
     comeceAulas: COMECE,
   };
@@ -83,6 +84,25 @@ async function marcar(body) {
     if (typeof body.nota === "string") { s.notas = s.notas || {}; s.notas[n] = body.nota.trim().slice(0, 280); }
   }
   s.at = Date.now();
+  await st.setJSON(k, s);
+  return json({ ok: true, ...visao(s) });
+}
+
+// acerta o calendário do aluno: pergunta do primeiro acesso ("em que dia você está?")
+// e o botão "Concluí a aula de hoje" que vem das aulas da Kiwify
+async function ajustar(body) {
+  const a = await access(body);
+  if (!a.ok) return json({ error: a.error }, a.status);
+  const st = pstate(), k = keyOf(a.email), s = await carregar(a.email, a.compra);
+  const d = parseInt(body.dia, 10);
+  if (!(d >= 1 && d <= 21)) return json({ error: "bad_dia" }, 400);
+  const agora = Date.now(), hoje = diaAtual(s.inicio);
+  // na pergunta inicial o aluno escolhe o dia; vindo da aula, o calendário só anda para frente
+  if (body.reset || d > hoje) s.inicio = hojeBRT(agora - (d - 1) * 86400000);
+  const iso = new Date(agora).toISOString();
+  if (body.anteriores) for (let n = 1; n < d; n++) if (!s.feito[n]) s.feito[n] = iso;
+  if (body.feitoHoje && !s.feito[d]) s.feito[d] = iso;
+  s.onboard = true; s.at = agora;
   await st.setJSON(k, s);
   return json({ ok: true, ...visao(s) });
 }
@@ -200,6 +220,7 @@ export default async (req, context) => {
     if (rota === "entrar") return await entrar(body);
     if (rota === "marcar") return await marcar(body);
     if (rota === "lembrete") return await lembrete(body);
+    if (rota === "ajustar") return await ajustar(body);
     if (rota === "admin") return await admin(body);
     return json({ error: "not_found" }, 404);
   } catch (e) {
@@ -207,4 +228,4 @@ export default async (req, context) => {
   }
 };
 
-export const config = { path: ["/app/api/vapid", "/app/api/entrar", "/app/api/marcar", "/app/api/lembrete", "/app/api/kiwify", "/app/api/admin"] };
+export const config = { path: ["/app/api/vapid", "/app/api/entrar", "/app/api/marcar", "/app/api/lembrete", "/app/api/ajustar", "/app/api/kiwify", "/app/api/admin"] };
