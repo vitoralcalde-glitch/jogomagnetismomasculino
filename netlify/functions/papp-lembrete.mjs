@@ -3,6 +3,18 @@
 import { pstate, diaAtual, horaBRT, enviar } from "../lib/papp-core.mjs";
 import { DIAS } from "../lib/papp-dias.mjs";
 
+// linha de cima do lembrete: sequência de dias seguidos (até ontem) ou um convite
+function chamada(s, n) {
+  const f = s.feito || {};
+  let seq = 0;
+  for (let k = n - 1; k >= 1 && f[k]; k--) seq++;
+  if (seq >= 2) return `🔥 ${seq} dias seguidos. Não quebra hoje.`;
+  if (seq === 1) return "🔥 Ontem você treinou. Mantém o ritmo hoje.";
+  if (n === 1) return "Seu primeiro treino está te esperando.";
+  if (n === 21) return "Último dia. Fecha o Protocolo hoje.";
+  return "Seu treino de hoje está te esperando.";
+}
+
 export default async () => {
   const st = pstate(), h = horaBRT();
   let enviados = 0, removidos = 0;
@@ -16,7 +28,7 @@ export default async () => {
       const d = DIAS[n];
       const r = await enviar(s.push.sub, {
         title: `Dia ${n} de 21 · ${d.t}`,
-        body: d.m,
+        body: chamada(s, n) + "\n" + d.m,
         url: "./",
         tag: "dia-" + n,
       });
